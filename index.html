@@ -108,9 +108,11 @@
         </h1>
       </div>
       <div class="text-right">
-        <span class="inline-flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full text-xs font-medium">
-          <i class="fa-solid fa-car-side text-warmOrange"></i> 4 → 5 人
-        </span>
+        <button id="party-toggle-btn" onclick="togglePartyMode()" title="點擊切換人數版本"
+                class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 active:scale-95 transition px-3 py-1 rounded-full text-xs font-medium cursor-pointer">
+          <i class="fa-solid fa-car-side text-warmOrange"></i>
+          <span id="party-toggle-label">4 位大人</span>
+        </button>
       </div>
     </div>
   </header>
@@ -153,13 +155,20 @@
           </div>
           <div class="bg-washi rounded-xl p-3 border border-softBorder/70">
             <p class="text-fujiSoft text-xs">同行人員</p>
-            <p class="font-bold text-fuji text-base mt-0.5">4 → 5 位大人</p>
-            <p class="text-xs text-fujiSoft mt-0.5">1/7 早上新夥伴會合</p>
+            <p class="font-bold text-fuji text-base mt-0.5">
+              <span data-four-only>4 位大人</span>
+              <span data-five-only class="hidden">4 → 5 位大人</span>
+            </p>
+            <p class="text-xs text-fujiSoft mt-0.5">
+              <span data-four-only>東京＋河口湖自駕</span>
+              <span data-five-only class="hidden">1/7 早上新夥伴會合</span>
+            </p>
           </div>
         </div>
         <p class="text-sm text-fujiSoft mt-3 leading-relaxed">
           <i class="fa-solid fa-suitcase-rolling text-warmOrange mr-1.5"></i>
-          1/5–1/6 為 4 位大人＋4 件 28 吋大行李箱；1/7–1/8 自駕富士山期間，大行李箱統一寄放淺草飯店，全員攜帶 <b>1 晚輕便過夜包</b> 輕鬆出發。
+          <span data-four-only>4 位大人＋4 件 28 吋大行李箱；1/7–1/8 自駕富士山期間，大行李箱統一寄放淺草飯店，全員攜帶 <b>1 晚輕便過夜包</b> 輕鬆出發。</span>
+          <span data-five-only class="hidden">1/5–1/6 為 4 位大人＋4 件 28 吋大行李箱；1/7–1/8 自駕富士山期間（5 位大人），大行李箱統一寄放淺草飯店，全員攜帶 <b>1 晚輕便過夜包</b> 輕鬆出發。</span>
         </p>
       </div>
 
@@ -216,8 +225,8 @@
           </div>
         </div>
 
-        <!-- 1/7 會合夥伴 -->
-        <div class="bg-amber-50/70 rounded-xl p-3.5 border border-amber-200/70">
+        <!-- 1/7 會合夥伴 (僅 5 人版顯示) -->
+        <div data-five-only class="hidden bg-amber-50/70 rounded-xl p-3.5 border border-amber-200/70">
           <div class="flex items-center gap-1.5 text-xs font-bold text-warmOrange mb-1.5">
             <i class="fa-solid fa-user-plus"></i> 1/7（四）會合夥伴・紅眼備選
           </div>
@@ -308,7 +317,8 @@
         </div>
         <div class="bg-washi rounded-xl p-3 border border-softBorder text-sm text-fuji">
           <i class="fa-solid fa-circle-info text-warmOrange mr-1"></i>
-          大行李箱留淺草飯店寄放，全員帶輕便 <b>1 晚過夜包</b> 出發，乘車空間最舒適。
+          <span data-four-only>4 件 28 吋大行李箱寄放淺草飯店，只帶輕便 <b>1 晚過夜包</b> 上車，乘車空間最舒適。</span>
+          <span data-five-only class="hidden">5 位大人搭 Sienta 7 人座需拉起第三排 1 席，放 5 個過夜包最剛好，大行李箱留淺草飯店寄放。</span>
         </div>
       </div>
     </section>
@@ -538,83 +548,83 @@
     const ITINERARY_DATA = {
       1: {
         title: 'Day 1｜1/5（二）',
-        subtitle: '抵達成田 T2 → 淺草入住 ＆ 夜拍',
-        summaryTransit: '成田 T2 地下 1 樓 → 京成 Access 特急（橘色線，往羽田機場／西馬込方向，約 55 分，刷 Suica）→ 都營淺草站（A18）→ A2b 電梯出口 → 推行李步行 12–15 分鐘至淺草飯店',
+        subtitle: '抵達成田 → 淺草入住 ＆ 夜拍',
+        summaryTransit: '成田 T2 → 京成 Access 特急（橘色線，直達刷 Suica，往羽田/西馬込，約 55 分）→ 都營淺草站 A2b 電梯出口 → 推行李步行 12–15 分鐘 → 淺草飯店',
         items: [
           { time: '16:50', title: '抵達成田機場 T2', desc: '國泰 CX450 落地，辦理入境與領取 4 件 28 吋大行李箱。', icon: 'fa-plane-arrival' },
-          {
-            type: 'transit',
-            line: '京成 Access 特急（橘色線）',
-            color: 'bg-orange-500',
-            text: '成田 T2 B1 → 往羽田機場／西馬込方向（免劃位，直接刷 Suica，約 55 分）→ 都營淺草站（A18）'
-          },
-          { time: '18:50', title: '淺草站 A2b 電梯出口 → 步行回飯店', desc: '走 A2b 出口（有電梯）上地面，不搭計程車，直接推行李沿淺草通／雷門通平路直行約 12–15 分鐘（約 1 公里）抵達淺草豪景飯店別館六區。', icon: 'fa-person-walking', nav: '浅草ビューホテルアネックス六区' },
-          { time: '19:05 – 19:15', title: '淺草豪景飯店別館六區 Check-in', desc: '放置行李，確認兩間房安排與 1/7–1/8 隔夜寄放 4 件 28 吋大行李箱。', icon: 'fa-bed', phone: '03-5806-3111', nav: '浅草ビューホテルアネックス六区' },
-          { time: '20:00 – 20:30', title: '淺草晚餐', desc: 'Sasaya 壽喜燒，或免訂位的「おでん屋 たけし」關東煮。', icon: 'fa-utensils', nav: '浅草 すき焼き Sasaya' },
+          { time: '17:50', title: '搭乘京成 Access 特急', desc: '成田 T2 地下 1 樓搭橘色線 Access 特急，往羽田機場／西馬込方向，免劃位直接刷 Suica 進站，約 55 分鐘直達都營淺草站（A18）。', icon: 'fa-train-subway', transit: 'Access 特急｜往羽田/西馬込｜約 55 分' },
+          { time: '18:50', title: '淺草站 A2b 電梯出口 → 步行至飯店', desc: '走 A2b 出口（有電梯）上地面，沿淺草通／雷門通平路直行，推行李步行約 12–15 分鐘至淺草豪景飯店別館六區。', icon: 'fa-person-walking', nav: '浅草ビューホテルアネックス六区' },
+          { time: '19:05 – 19:15', title: '淺草豪景飯店別館六區 Check-in', desc: '安置行李，確認兩間房同樓層安排與 1/7–1/8 隔夜寄放 4 件 28 吋大行李箱。', icon: 'fa-bed', phone: '03-5806-3111', nav: '浅草ビューホテルアネックス六区' },
+          { time: '20:00 – 20:30', title: '淺草晚餐', desc: 'Sasaya 壽喜燒（建議 20:30 緩衝），或免訂位的「おでん屋 たけし」關東煮。', icon: 'fa-utensils', nav: '浅草 すき焼き Sasaya' },
           { time: '21:30', title: '夜拍淺草寺・雷門與五重塔', desc: '夜間打燈至 23:00，人少好拍，享受寧靜的東京夜晚。', icon: 'fa-camera', nav: '浅草寺 雷門' },
-          { time: '22:00 – 23:30', title: '唐吉訶德 淺草店', desc: '24 小時營業，步行 1 分鐘回飯店。提醒：消耗品免稅袋回台前不可拆，車上要吃喝的飲料、零食與暖暖包請分開結帳！', icon: 'fa-basket-shopping', nav: 'ドン・キホーテ 浅草店', highlight: '免稅分開結帳' }
+          { time: '22:00 – 23:30', title: '唐吉訶德 淺草店', desc: '24 小時營業，步行 1 分鐘回飯店。提醒：車上要喝的飲料、零食與馬上要用的暖暖包請分開結帳，勿封入免稅袋！', icon: 'fa-basket-shopping', nav: 'ドン・キホーテ 浅草店', highlight: '免稅分開結帳' }
         ]
       },
       2: {
         title: 'Day 2｜1/6（三）',
         subtitle: '東京下町文青漫步 ＆ 池袋燒肉',
-        summaryTransit: '全程刷 Suica：淺草 → 清澄白河（大江戶線 E14 A3）→ 藏前（E11 A5/A6）→ 牛込神樂坂（E05 A3）→ 飯田橋（Y13 B3）→ 池袋（Y09）→ 返程淺草（田原町 G18）',
+        summaryTransit: '全程刷 Suica：淺草 → 清澄白河(E14) → 大江戶線 → 藏前(E11) → 大江戶線 → 牛込神樂坂(E05) → 有樂町線 → 池袋(Y09) → 淺草',
         items: [
           { time: '08:45 – 09:50', title: '淺草早餐', desc: 'Misoju 手工飯糰味增湯，或 珈琲天國／友路有 復古喫茶店。', icon: 'fa-mug-saucer', nav: 'MISOJYU 浅草' },
-          { time: '10:00 – 11:00', title: 'UNIQLO 淺草店（彈性）', desc: '位於飯店斜對面步行 1 分鐘（10:00–21:00）。補齊防風保暖配件，買完放回飯店；不想早上逛可改晚上吃飽在池袋逛。', icon: 'fa-shirt', nav: 'ユニクロ 浅草店', badge: '彈性選項' },
+          { time: '10:00 – 11:00', title: 'UNIQLO 淺草店（彈性）', desc: '位於飯店斜對面步行 1 分鐘（10:00–21:00）。補齊防風保暖配件，買完放回飯店；也可彈性改為晚上吃完燒肉後在池袋逛。', icon: 'fa-shirt', nav: 'ユニクロ 浅草店', badge: '彈性選項' },
           {
             type: 'transit',
-            line: '轉乘① 淺草 → 清澄白河',
-            color: 'bg-rose-600',
-            text: '走法 A（推薦）：步行 10 分至都營大江戶線「藏前站（E11）」A5/A6 進 → 往兩國・大門方向搭 2 站（約 4 分）→ 清澄白河（E14）A3 出口。走法 B：步行 7–8 分至銀座線「田原町（G18）」→ 往澀谷方向搭 1 站至上野廣小路 → 轉大江戶線「上野御徒町（E09）」往兩國・大門方向 → 清澄白河（E14）A3 出口。'
+            line: '淺草 → 清澄白河',
+            color: 'bg-sky-700',
+            text: '走法 A（推薦）：步行 10 分至大江戶線「藏前(E11)」A5/A6 → 往兩國・大門 → 2 站至「清澄白河(E14)」A3｜走法 B：銀座線「田原町(G18)」往澀谷搭 1 站至上野廣小路轉大江戶線'
           },
           {
             time: '11:15 – 12:45',
             title: '清澄白河咖啡巡禮 ＆ 清澄庭園',
-            desc: 'A3 出口即達清澄庭園附近（門票 ¥150）。現場可依當天氛圍與座位狀況挑選咖啡廳：',
+            desc: '清澄庭園門票 ¥150。現場可依當天氛圍與座位狀況挑選咖啡廳：',
             icon: 'fa-mug-hot',
             nav: '清澄庭園',
             comparison: true
           },
           {
             type: 'transit',
-            line: '轉乘② 清澄白河 → 藏前',
+            line: '都營大江戶線',
             color: 'bg-rose-600',
-            text: '都營大江戶線 A3 出口進 → 往飯田橋・都廳前方向搭 2 站（約 4 分）→ 藏前站（E11）A5 / A6 出口'
+            text: '「清澄白河(E14)」A3 進站 → 往飯田橋・都廳前 → 2 站（4 分）至「藏前(E11)」A5/A6 出口'
           },
           { time: '13:00 – 15:15', title: '藏前午餐 ＆ 職人選物街', desc: '午餐：Iriya Plus Café @ Custom Warehouse。餐後漫步逛 Kakimori、KONCENT、Dandelion Chocolate。', icon: 'fa-store', nav: 'Kakimori 蔵前' },
           {
             type: 'transit',
-            line: '轉乘③ 藏前 → 神樂坂',
+            line: '都營大江戶線',
             color: 'bg-rose-600',
-            text: '都營大江戶線 A5/A6 出口進 → 同方向往飯田橋・都廳前方向搭 7 站（約 16 分）→ 牛込神樂坂站（E05）A3 出口'
+            text: '「藏前(E11)」A5/A6 進站 → 往飯田橋・都廳前 → 7 站（16 分）至「牛込神樂坂(E05)」A3 出口'
           },
-          { time: '15:35 – 17:45', title: '神樂坂石板巷弄散步', desc: 'A3 出站即為神樂坂通，下坡輕鬆走：兵庫橫丁 → 藝者小路 → 赤城神社 → 神樂坂茶寮（抹茶甜點）→ 飯田橋站。註：1 月初約 16:40 日落。', icon: 'fa-person-walking', nav: '赤城神社 神楽坂' },
+          { time: '15:35 – 17:45', title: '神樂坂石板巷弄散步', desc: '下坡輕鬆路線：兵庫橫丁 → 藝者小路 → 赤城神社 → 神樂坂茶寮（抹茶甜點）→ 飯田橋站。註：1 月初約 16:40 日落。', icon: 'fa-person-walking', nav: '赤城神社 神楽坂' },
           {
             type: 'transit',
-            line: '轉乘④ 飯田橋 → 池袋',
+            line: '東京地鐵有樂町線',
             color: 'bg-amber-500',
-            text: '東京地鐵有樂町線「飯田橋站（Y13）」B3 出口進 → 往和光市方向搭 4 站（約 10 分）→ 池袋站（Y09）'
+            text: '「飯田橋(Y13)」B3 進站 → 往和光市方向 → 4 站（10 分）至「池袋(Y09)」'
           },
           { time: '18:30 – 20:30', title: '晚餐：焼肉こじま離れ 池袋', desc: '大阪直送黑毛和牛燒肉。重要提醒：僅收無現金支付（刷卡／電子支付，不收現金）。', icon: 'fa-fire-burner', nav: '焼肉こじま離れ 池袋', highlight: '僅收無現金支付' },
-          { time: '20:30 – 21:00', title: '池袋 UNIQLO（彈性）', desc: '若早上沒逛淺草店，可於池袋周邊門市補齊裝備（留意打烊時間約 21:00）。', icon: 'fa-bag-shopping', badge: '彈性選項' },
+          { time: '20:30 – 21:00', title: '池袋 UNIQLO（彈性）', desc: '若早上沒逛淺草店，可於池袋周邊門市補齊裝備（留意多數分店約 21:00 打烊）。', icon: 'fa-bag-shopping', badge: '彈性選項' },
           {
             type: 'transit',
-            line: '轉乘⑤ 池袋 → 淺草飯店',
-            color: 'bg-emerald-600',
-            text: 'JR 山手線（內回／往上野・東京方向）至上野站 → 轉銀座線（往淺草方向）搭 2 站至「田原町站（G18）」3 號出口步行 7–8 分回飯店（亦可搭丸之內線往荻窪・東京方向至赤坂見附／銀座轉銀座線）'
+            line: '返回飯店',
+            color: 'bg-fuji',
+            text: 'JR 山手線（內回）至上野 → 轉銀座線（往淺草方向）至「田原町(G18)」3 號出口回飯店'
           },
           { time: '21:30', title: '整理 1 晚輕便過夜包', desc: '其餘物品裝入 4 件 28 吋大行李箱，準備明天一早寄放飯店。', icon: 'fa-suitcase' }
         ]
       },
       3: {
         title: 'Day 3｜1/7（四・自駕 Day 1）',
-        subtitle: '淺草取車會合 → 河口湖與西湖',
-        summaryTransit: 'Sienta 7 人座自駕（5 位大人＋5 個輕便過夜包，大箱留淺草飯店）',
+        subtitle: '淺草取車 → 河口湖與西湖',
+        summaryTransit: 'Sienta 7 人座自駕（大行李箱留淺草飯店，攜帶輕便過夜包）',
         items: [
           { time: '07:30', title: '飯店退房・寄放行李', desc: '將 4 件 28 吋大行李箱統一寄放於淺草豪景飯店櫃檯。', icon: 'fa-box-archive' },
-          { time: '08:15 – 08:30', title: '取車：TX 淺草營業所', desc: '檢查雪胎、ETC 卡與外觀後，開回淺草飯店接 4 位夥伴與過夜包。', icon: 'fa-car-side', mapcode: '770 492*32', phone: '050-1712-2596', nav: 'ニッポンレンタカー TX浅草' },
-          { time: '08:40 – 08:55', title: '接新夥伴會合（變 5 位大人）', desc: '順路開 3 分鐘至都營淺草站 A2b 電梯出口（捷星 T3 06:35 或樂桃 T1 06:30 抵達 → 搭京成 Access 特急往羽田／西馬込方向直達）。若有大箱再繞回飯店寄放，09:00 準時出發。', icon: 'fa-user-plus', nav: '浅草駅 A2b出口' },
+          { time: '08:15 – 08:30', title: '取車：TX 淺草營業所', desc: '步行 3 分鐘前往營業所，檢查雪胎、ETC 卡與外觀後，開回淺草飯店接夥伴與過夜包。', icon: 'fa-car-side', mapcode: '770 492*32', phone: '050-1712-2596', nav: 'ニッポンレンタカー TX浅草' },
+          { time: '08:40 – 08:55', title: '接新夥伴會合（變 5 位大人）', desc: '順路開 3 分鐘至都營淺草站 A2b 電梯出口（捷星 T3 或樂桃 T1 搭 Access 特急往羽田／西馬込方向直達）。若有大行李箱再繞回飯店寄放，09:00 準時出發。', icon: 'fa-user-plus', nav: '浅草駅 A2b出口', fiveOnly: true },
+          { time: '10:45 – 12:00', title: '新倉山淺間公園', desc: '登階欣賞經典五重塔與富士山同框美景，記得防風保暖。', icon: 'fa-mountain-sun', mapcode: '161 303 077*45', phone: '0555-23-2677', nav: '新倉山浅間公園' },
+          { time: '12:15 – 13:30', title: '午餐：ほうとう不動（東戀路店）', desc: '白色雲朵建築，必點山梨名物南瓜餺飥麵，附免費大型停車場。', icon: 'fa-bowl-hot', mapcode: '161 243 324*66', phone: '0555-72-8511', nav: 'ほうとう不動 東恋路店' },
+          { time: '14:00 – 14:45', title: '河口湖大石公園', desc: '河口湖自然生活館前免費停車，拍攝湖景與富士山正面。', icon: 'fa-camera', mapcode: '161 360 364*33', phone: '0555-76-8230', nav: '大石公園' },
+          { time: '15:00 – 16:00', title: '西湖療癒之里根場', desc: '茅草屋聚落，門口免費停車。註：超過 15:15 離開大石公園建議直接略過回飯店泡湯。', icon: 'fa-house-chimney', mapcode: '161 352 440*55', phone: '0555-20-4677', nav: '西湖いやしの里根場', badge: '彈性站' },
+          { time: '16:30', title: 'Super Hotel 富士河口湖 Check-in', desc: '免費平面車位，享受天然溫泉大浴場與 18:00–21:00 免費酒水吧。', icon: 'fa-hot-tub-person', mapcode: '161 244 806*11', phone: '0555-73-9000', nav: 'スーパーホテル富士河口湖天然温泉' }
         ]
       },
       4: {
@@ -693,13 +703,13 @@
     const PARTNER_CHECKLIST = [
       { id: 'p1', text: '護照正本（效期 6 個月以上，免稅購物每日隨身帶）' },
       { id: 'p2', text: 'Visit Japan Web 填妥並截圖 QR Code' },
-      { id: 'p3', text: '輪流開車者備妥駕照正本＋日文譯本＋護照' },
+      { id: 'p3', text: '輪流開車者備妥台灣駕照正本＋日文譯本＋護照' },
       { id: 'p4', text: 'Suica（西瓜卡）：每人一張（建議 Apple Pay），先儲值 ¥3,000～¥4,000（除 Skyliner 外均可直接刷）' },
-      { id: 'p5', text: '準備「1 晚輕便過夜包」（1/7 大行李箱留淺草飯店寄放）' },
+      { id: 'p5', text: '準備「1 晚輕便過夜包」（1/7 28 吋大箱留淺草飯店寄放）' },
       { id: 'p6', text: '冬季保暖穿搭（洋蔥式穿法、毛帽、圍巾、手套、防滑好走鞋）' },
       { id: 'p7', text: 'eSIM／漫遊確認開通' },
-      { id: 'p8', text: '1/7 會合新夥伴：紅眼班機行李額度確認、Access 特急直達「都營淺草站 A2b 電梯出口」' },
-      { id: 'p9', text: '唐吉訶德免稅袋不可拆封；車上吃喝用品分開結帳' }
+      { id: 'p8', text: '1/7 新夥伴特別提醒：確認紅眼班機行李額度與 VJW，出關搭 Access 特急直達「都營淺草站 A2b 電梯出口」，08:40–08:55 會合', fiveOnly: true },
+      { id: 'p9', text: '免稅消耗品回台前不可拆封；車上飲料零食暖暖包分開結帳' }
     ];
 
     // FJ 檢核清單：必備四寶
@@ -738,13 +748,14 @@
     /* =================================================================
        狀態管理 (localStorage)
        ================================================================= */
-    const STORAGE_KEY = 'tokyo_fuji_2027_state_v1';
+    const STORAGE_KEY = 'tokyo_fuji_2027_state_v2';
     let appState = {
       checkedPartner: {},
       checkedFJ: {},
       visitedOutlets: {},
       currentDay: 1,
-      outletZone: 'ALL'
+      outletZone: 'ALL',
+      partyMode: 4
     };
 
     function loadState() {
@@ -774,30 +785,56 @@
       msgEl.textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(toastTimer);
+      if (toastTimer) clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
         toast.classList.remove('opacity-100', 'translate-y-0');
-      }, 1800);
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
     }
 
-    function copyText(text, toastMsg = '已複製') {
-      // 使用 execCommand 確保 iFrame 與行動瀏覽器相容
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
+    function copyText(text, successMsg = '已複製') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
       try {
         document.execCommand('copy');
-        showToast(toastMsg);
+        showToast(successMsg);
       } catch (e) {
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(text).then(() => showToast(toastMsg));
-        }
+        showToast('複製失敗，請手動選取');
       }
-      document.body.removeChild(ta);
+      document.body.removeChild(textarea);
+    }
+
+    function togglePartyMode() {
+      appState.partyMode = appState.partyMode === 5 ? 4 : 5;
+      saveState();
+      applyPartyMode(true);
+    }
+
+    function applyPartyMode(showToastMsg = false) {
+      const isFive = appState.partyMode === 5;
+      const label = document.getElementById('party-toggle-label');
+      if (label) {
+        label.textContent = isFive ? '4 → 5 人' : '4 位大人';
+      }
+
+      document.querySelectorAll('[data-five-only]').forEach(el => {
+        el.classList.toggle('hidden', !isFive);
+      });
+      document.querySelectorAll('[data-four-only]').forEach(el => {
+        el.classList.toggle('hidden', isFive);
+      });
+
+      selectDay(appState.currentDay || 1);
+      renderPartnerChecklist();
+
+      if (showToastMsg) {
+        showToast(isFive ? '已切換為 5 人版' : '已切換回 4 人版');
+      }
     }
 
     /* =================================================================
@@ -893,7 +930,9 @@
         <div class="space-y-2.5">
       `;
 
+      const isFive = appState.partyMode === 5;
       day.items.forEach((item, idx) => {
+        if (item.fiveOnly && !isFive) return;
         if (item.type === 'transit') {
           html += `
             <div class="px-1 py-1">
@@ -1043,8 +1082,10 @@
        ================================================================= */
     function renderPartnerChecklist() {
       const container = document.getElementById('partner-checklist');
+      const isFive = appState.partyMode === 5;
+      const visibleItems = PARTNER_CHECKLIST.filter(item => !item.fiveOnly || isFive);
       let done = 0;
-      container.innerHTML = PARTNER_CHECKLIST.map(item => {
+      container.innerHTML = visibleItems.map(item => {
         const checked = !!appState.checkedPartner[item.id];
         if (checked) done++;
         return `
@@ -1056,7 +1097,7 @@
           </button>
         `;
       }).join('');
-      document.getElementById('partner-progress').textContent = `${done}/${PARTNER_CHECKLIST.length}`;
+      document.getElementById('partner-progress').textContent = `${done}/${visibleItems.length}`;
     }
 
     function togglePartnerCheck(id) {
@@ -1120,9 +1161,8 @@
        ================================================================= */
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
-      selectDay(appState.currentDay || 1);
+      applyPartyMode(false);
       renderOutlets();
-      renderPartnerChecklist();
       renderFJChecklists();
       renderFJMapCodes();
     });

@@ -201,7 +201,7 @@
           <h2 class="text-lg font-bold text-[#1D3557]">御殿場 Premium Outlets</h2>
           <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#E07A5F]/15 text-[#E07A5F]">1/8 13:00–16:30</span>
         </div>
-        <p class="text-sm text-gray-600">20 個重點品牌分區速查，點擊卡片可標記「已逛」。<strong>16:30 準時上車返回東京！</strong></p>
+        <p class="text-sm text-gray-600">自選想逛的品牌自動排動線，也能直接搜尋任何品牌查跨區或步行路線。<strong>16:30 準時上車回東京！</strong></p>
         <div class="flex flex-wrap gap-2 pt-1">
           <button onclick="copyText('50 315 543*66', '已複製御殿場 MapCode')" class="px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs font-semibold text-[#1D3557]">
             <i class="fa-solid fa-car mr-1"></i>50 315 543*66
@@ -212,23 +212,82 @@
         </div>
       </div>
 
-      <!-- 3.5小時順路動線 -->
-      <div class="rounded-2xl bg-[#1D3557] text-white p-4 text-sm space-y-1.5 shadow-sm">
-        <p class="font-bold text-[#F4A261]">3.5 小時最順動線</p>
-        <p>1. <strong>Hill Side</strong>（40 分）：BAPE、HOKA</p>
-        <p>2. <strong>East Zone</strong>（1.5 小時）：寶可夢、運動大牌、日系四大牌＋午餐</p>
-        <p>3. <strong>West Zone</strong>（1 小時）：Polo、Tommy、Levi's、North Face</p>
+      <!-- 方案 B：A店 → B店 快速查路線（可打字搜尋任何品牌） -->
+      <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold text-[#1D3557] flex items-center gap-2">
+          <i class="fa-solid fa-route text-[#E07A5F]"></i> 快速查路線（A 店 → B 店）
+        </h3>
+        <datalist id="outletDatalist"></datalist>
+        <div class="grid grid-cols-1 gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-gray-500 w-8 shrink-0">從</span>
+            <input
+              id="routeFrom"
+              type="text"
+              list="outletDatalist"
+              placeholder="輸入任何品牌名稱..."
+              oninput="updatePointRoute()"
+              class="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-gray-500 w-8 shrink-0">到</span>
+            <input
+              id="routeTo"
+              type="text"
+              list="outletDatalist"
+              placeholder="輸入任何品牌名稱..."
+              oninput="updatePointRoute()"
+              class="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+            />
+          </div>
+        </div>
+        <div id="routeResult" class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-xs text-gray-700 leading-relaxed"></div>
       </div>
 
-      <!-- 分區篩選 -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar">
-        <button onclick="filterOutlets('ALL')" id="zone-ALL" class="zone-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">全部 (20)</button>
-        <button onclick="filterOutlets('Hill Side')" id="zone-Hill Side" class="zone-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">Hill Side</button>
-        <button onclick="filterOutlets('East Zone')" id="zone-East Zone" class="zone-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">East Zone</button>
-        <button onclick="filterOutlets('West Zone')" id="zone-West Zone" class="zone-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">West Zone</button>
+      <!-- 方案 A：我的專屬逛街動線 -->
+      <div class="rounded-2xl bg-[#1D3557] text-white p-4 space-y-3 shadow-sm">
+        <div class="flex items-center justify-between gap-2">
+          <p class="font-bold text-[#F4A261] text-sm">
+            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>我的專屬逛街動線
+          </p>
+          <span id="selectedOutletCount" class="text-xs font-bold px-2 py-0.5 rounded-full bg-white/15">已選 0 間</span>
+        </div>
+        <div class="space-y-1.5">
+          <p class="text-[11px] text-white/75">我停在哪一區？（自動重算最順順序）</p>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setParkingZone('West Zone')" id="park-West Zone" class="px-2 py-1.5 rounded-lg text-xs font-bold transition bg-[#E07A5F] text-white">West 西區</button>
+            <button onclick="setParkingZone('East Zone')" id="park-East Zone" class="px-2 py-1.5 rounded-lg text-xs font-bold transition bg-white/10 text-white/80">East 東區</button>
+            <button onclick="setParkingZone('Hill Side')" id="park-Hill Side" class="px-2 py-1.5 rounded-lg text-xs font-bold transition bg-white/10 text-white/80">Hill 山丘</button>
+          </div>
+        </div>
+        <div id="generatedRoute" class="space-y-2 text-xs"></div>
       </div>
 
-      <div id="outletList" class="grid grid-cols-1 gap-2.5"></div>
+      <!-- 搜尋與篩選 -->
+      <div class="space-y-2.5">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+          <input
+            id="outletSearch"
+            type="text"
+            placeholder="搜尋品牌（例如：Nike、Pokémon、包包...）"
+            oninput="renderOutlets()"
+            class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-white border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+          />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="filterOutlets('ALL')" id="zone-ALL" class="zone-pill active shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">全部</button>
+            <button onclick="filterOutlets('Hill Side')" id="zone-Hill Side" class="zone-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">Hill Side</button>
+            <button onclick="filterOutlets('East Zone')" id="zone-East Zone" class="zone-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">East Zone</button>
+            <button onclick="filterOutlets('West Zone')" id="zone-West Zone" class="zone-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-white border border-[#E5E0D8] text-[#1D3557]">West Zone</button>
+          </div>
+          <button onclick="clearSelectedOutlets()" class="shrink-0 text-xs font-semibold text-gray-500 hover:text-[#E07A5F] px-2">清除</button>
+        </div>
+      </div>
+
+      <div id="outletList" class="grid grid-cols-1 gap-2"></div>
     </section>
 
     <!-- ==================== 4. 工具頁（精簡：行前準備清單＋生活用品） ==================== -->
@@ -374,8 +433,8 @@
     let fjUnlocked = false;
     let checkedItems = JSON.parse(localStorage.getItem('tf2027_checks') || '{}');
     let visitedOutlets = JSON.parse(localStorage.getItem('tf2027_outlets') || '{}');
-
-    // ==================== 行程資料 ====================
+    let selectedOutlets = JSON.parse(localStorage.getItem('tf2027_selected_outlets') || '[]');
+    let parkingZone = localStorage.getItem('tf2027_parking') || 'West Zone';
     const ITINERARY_DATA = {
       1: {
         title: 'Day 1・1/5（二）',
@@ -451,74 +510,115 @@
             desc: '夥伴出關搭 Access 特急（往羽田／西馬込）直達淺草站 A2b 電梯出口，會合後 09:00 出發。',
             only5p: true
           },
-          { time: '10:45–12:00', title: '新倉山淺間公園', desc: '五重塔與富士山同框。', mapcode: '161 303 077*45', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJu6hYHU1nGWARfaBH0X127o8' },
-          { time: '12:15–13:30', title: '午餐：ほうとう不動（東戀路店）', desc: '白色雲朵建築，山梨名物南瓜餺飥麵，免費大型停車場。', mapcode: '161 243 324*66', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ_RscRtRfGWARJYuk6P_SU1c' },
-          { time: '14:00–14:45', title: '河口湖大石公園', desc: '自然生活館前免費停車，正面拍湖景與富士山。', mapcode: '161 360 364*33', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJlSsLjKZfGWARBCllOgtTLqI' },
-          { time: '15:00–16:00', title: '西湖療癒之里根場', desc: '茅草屋聚落（撤退基準：若逾 15:15 才離開大石公園或較累，可直接略過回飯店）。', mapcode: '161 352 440*55', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJPw-9LBThG2AR5-vq1Q9pj-M' },
-          { time: '16:30', title: 'Super Hotel 富士河口湖 入住', desc: '免費平面停車、天然溫泉大浴場與 18:00–21:00 免費酒水吧。', mapcode: '161 244 806*11', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ0bdzj0RhGWARE8uAZKi3NC8' }
+          { time: '10:45–12:00', title: '新倉山淺間公園', desc: '登階拍攝五重塔與富士山同框。', mapcode: '161 303 077*45', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJE_2W4gNPGWAR3yG8b8eQ1e0' },
+          { time: '12:15–13:30', title: '午餐：ほうとう不動（東戀路店）', desc: '白色雲朵建築品嚐山梨名物南瓜餺飥麵，附免費大型停車場。', mapcode: '161 243 324*66', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJm46G_U5hGWARtO0_r5T0S48' },
+          { time: '14:00–14:45', title: '河口湖大石公園', desc: '河口湖自然生活館前免費停車，拍攝湖景與富士山正面。', mapcode: '161 360 364*33', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ7w4k8LNhGWAR9tL2sW1Q6f0' },
+          { time: '15:00–16:00', title: '西湖療癒之里根場（彈性）', desc: '富士山腳下茅草屋聚落。若超過 15:15 才離開大石公園或體力較累，建議直接略過回飯店泡溫泉。', mapcode: '161 352 440*55', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ2f1s995iGWARX7Z3s8P4E10' },
+          { time: '16:30', title: 'Super Hotel 富士河口湖入住', desc: '免費平面停車，享受天然溫泉大浴場與 18:00–21:00 免費酒水吧。', mapcode: '161 244 806*11', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ0bdzj0RhGWARE8uAZKi3NC8' }
         ]
       },
       4: {
         title: 'Day 4・1/8（五・自駕 Day 2）',
-        subtitle: '逆時針環富士山 → 御殿場 Outlets → 淺草還車',
+        subtitle: '逆時針環富士山 → 御殿場 Outlets → 淺草還車 ＆ 拉麵',
         items: [
-          { time: '06:40–07:20', title: '產屋崎拍逆富士', desc: '清晨過河口湖大橋拍攝日出與逆富士，拍完回飯店吃免費早餐。', mapcode: '161 302 271*55', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJUSn-QCNeGWARuO6-wljEqKA' },
-          { time: '08:30', title: '退房出發', desc: '沿國道 139 號逆時針往西環富士山。' },
-          { time: '09:15–09:30', title: '道之驛 朝霧高原', desc: '快閃上廁所、拍無遮蔽富士山。', mapcode: '373 597 238*74', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJp5DUrHHdG2ARv0r2RSVJMes' },
-          { time: '09:45–10:30', title: '金山テラス（Kanayama Terrace）', desc: '純喝咖啡看窗景休息放空（靜岡縣富士宮市麓 155-13）。', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ_z-VpdLdG2AR0YjHo-W-xmw' },
-          { time: '10:50–11:30', title: '白絲瀑布（彈性站）', desc: '停車約 ¥500；若太冷或不想走樓梯可直接跳過。', mapcode: '373 356 265*14', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJTa6BAO7aG2ARo2W6w446Kgk' },
-          { time: '12:00–12:30', title: '富士山本宮淺間大社', desc: '純參拜拍照。', mapcode: '50 861 889*52', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJE_h8kefUG2ARt84QZaZLCNg' },
-          { time: '13:00–16:30', title: '御殿場 Premium Outlets', desc: '逛滿 3.5 小時、午餐於園區解決。務必 16:30 前出發避開週五塞車！', mapcode: '50 315 543*66', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ1xlIF991GWARhCPTCES1sFA' },
-          { time: '19:00–19:50', title: '淺草卸貨 → 加滿油 → 還車', desc: '加滿 レギュラー（Regular 紅色油槍）留收據，20:00 前於 TX 淺草營業所還車。' },
-          { time: '20:15 後', title: '淺草晚餐：暖胃拉麵', desc: '一蘭淺草店或周邊營業較晚的拉麵店。' }
+          { time: '06:40–07:20', title: '清晨產屋崎拍逆富士', desc: '拍完返回飯店享用免費早餐。', mapcode: '161 302 271*55', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJfW8T6cRhGWARk_sJ7L3K4mQ' },
+          { time: '08:30', title: '退房出發（逆時針環山）', desc: '沿國道 139 號往西前進。' },
+          { time: '09:15–09:30', title: '道之驛 朝霧高原', desc: '快閃上廁所、拍無遮蔽富士山。', mapcode: '373 597 238*74', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJv5w0mL9kGWARz3K4n9R2wT0' },
+          { time: '09:45–10:30', title: '金山テラス（Kanayama Terrace）', desc: '純喝咖啡看窗景放空休息。', nav: 'https://www.google.com/maps/search/?api=1&query=35.4216,138.5878' },
+          { time: '10:50–11:30', title: '白絲瀑布（彈性）', desc: '停車約 ¥500；若太冷或不想走樓梯就直接 pass。', mapcode: '373 356 265*14', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJo8S7dL1sGWARp6L3m8P5E20' },
+          { time: '12:00–12:30', title: '富士山本宮淺間大社', desc: '純參拜拍照（略過富士宮炒麵）。', mapcode: '50 861 889*52', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJc1v9X7xtGWARw9M4k2L7F30' },
+          { time: '13:00–16:30', title: '御殿場 Premium Outlets', desc: '逛滿 3.5 小時，務必於 16:30 前出發返回東京避塞車。', mapcode: '50 315 543*66', nav: 'https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ1xlIF991GWARhCPTCES1sFA' },
+          { time: '19:00–20:00', title: '淺草卸貨 → 加滿油 → 還車', desc: '加滿 レギュラー（Regular 紅色油槍）留收據，20:00 前於 TX 淺草營業所還車。' },
+          { time: '20:15 後', title: '淺草晚餐：拉麵暖胃', desc: '一蘭淺草店或周邊營業較晚的拉麵店。' }
         ]
       },
       5: {
         title: 'Day 5・1/9（六）',
-        subtitle: '飯店早餐 → 淺草補貨 → 京成 Skyliner 返台',
+        subtitle: '飯店早餐 → 淺草補貨 → 京成 Skyliner 直達成田返台',
         items: [
-          { time: '07:30–08:45', title: '飯店享用早餐', desc: '淺草豪景飯店別館 六區早餐，悠閒吃飽不用外出找吃的。' },
-          { time: '09:00–11:00', title: '退房寄行李・淺草最後補貨', desc: '大行李箱寄放櫃檯，仲見世通或藥妝店補齊伴手禮。' },
+          { time: '07:30–08:45', title: '淺草飯店享用早餐', desc: '已訂妥早餐，悠閒用餐不用趕著外面找吃的。' },
+          { time: '09:00–11:00', title: '退房寄行李・淺草最後補貨', desc: '仲見世通或周邊藥妝店補齊伴手禮。' },
           {
             time: '11:15',
-            title: '前往銀座線「田原町站（G18）」',
-            desc: '領取行李步行約 7–8 分鐘，找有電梯標誌的入口（1號／2號出口周邊無障礙電梯）進站。',
-            transit: '銀座線（往澀谷／上野）2 站 → 上野站（G16）'
+            title: '淺草飯店 → 上野站 → 京成上野站',
+            desc: '步行 7–8 分鐘至銀座線「田原町站」（找電梯入口），往澀谷／上野方向搭 2 站至上野站，刷出閘門沿黃／深藍色「京成線・スカイライナー」指標走地下連通道。',
+            transit: '田原町（銀座線・往澀谷）→ 上野站 → 地下連通道 → 京成上野站'
           },
-          {
-            time: '11:30–11:45',
-            title: '上野站地下連通道 → 京成上野站',
-            desc: '刷卡出銀座線閘門後，沿黃／深藍色「京成線・スカイライナー」指標走地下連通道（約 5–8 分鐘，平路／斜坡／電梯）。',
-            transit: '沿指標 → 京成上野站'
-          },
-          { time: '12:00（備選 12:20）', title: '京成 Skyliner → 成田 T2', desc: '全車對號座，41 分鐘直達，12:41 抵達成田 T2 辦理託運。' },
-          { time: '15:30', title: '國泰 CX451 返台', desc: '18:35 抵達桃園機場第一航廈（T1）。' }
+          { time: '12:00（備選 12:20）', title: '搭乘京成 Skyliner', desc: '全車對號座，約 41 分鐘直達成田機場 T2（12:41 抵達）。' },
+          { time: '15:30–18:35', title: '國泰 CX451 返台', desc: '18:35 抵達桃園機場第一航廈（T1）。' }
         ]
       }
     };
 
-    // ==================== Outlets 20 品牌 ====================
+    // ==================== Outlets 完整熱門品牌庫 ====================
     const OUTLET_BRANDS = [
-      { zone: 'Hill Side', name: 'A Bathing Ape Pirate Store', note: '4275 號' },
-      { zone: 'Hill Side', name: 'HOKA', note: '機能跑鞋' },
-      { zone: 'East Zone', name: 'Pokémon Store', note: '2630 號・富士山限定皮卡丘' },
-      { zone: 'East Zone', name: 'UNITED ARROWS', note: '2800 號' },
-      { zone: 'East Zone', name: 'Urban Research', note: '3750 號' },
-      { zone: 'East Zone', name: 'BEAMS', note: '日系選貨' },
-      { zone: 'East Zone', name: 'Lowrys Farm', note: '日系女裝' },
-      { zone: 'East Zone', name: 'FRED PERRY', note: '英倫休閒' },
-      { zone: 'East Zone', name: 'Nike', note: '運動主力' },
-      { zone: 'East Zone', name: 'adidas', note: '運動主力' },
-      { zone: 'East Zone', name: 'New Balance', note: '運動主力' },
-      { zone: 'East Zone', name: 'ASICS', note: '運動主力' },
-      { zone: 'East Zone', name: 'ABC-MART', note: '綜合鞋款' },
-      { zone: 'West Zone', name: 'Tommy Hilfiger', note: '2120 號' },
-      { zone: 'West Zone', name: 'Polo Ralph Lauren', note: '美式經典' },
-      { zone: 'West Zone', name: 'Lacoste', note: '經典休閒' },
-      { zone: 'West Zone', name: 'Levi\'s', note: '丹寧牛仔' },
-      { zone: 'West Zone', name: 'agnes b. Voyage', note: '包款配件' },
-      { zone: 'West Zone', name: 'Under Armour', note: '機能運動' },
-      { zone: 'West Zone', name: 'The North Face', note: '戶外保暖' }
+      // Hill Side (山丘區)
+      { zone: 'Hill Side', name: 'A Bathing Ape Pirate Store', note: '4275 號・潮流', cat: '潮流' },
+      { zone: 'Hill Side', name: 'HOKA', note: '機能跑鞋', cat: '運動' },
+      { zone: 'Hill Side', name: 'ARC\'TERYX（始祖鳥）', note: '頂級戶外', cat: '戶外' },
+      { zone: 'Hill Side', name: 'BALENCIAGA', note: '精品', cat: '精品' },
+      { zone: 'Hill Side', name: 'Bottega Veneta', note: '精品', cat: '精品' },
+      { zone: 'Hill Side', name: 'Celine', note: '精品', cat: '精品' },
+      { zone: 'Hill Side', name: 'Loewe', note: '精品', cat: '精品' },
+      { zone: 'Hill Side', name: 'Saint Laurent', note: '精品', cat: '精品' },
+      { zone: 'Hill Side', name: 'Maison Margiela', note: '設計潮流', cat: '潮流' },
+      { zone: 'Hill Side', name: 'Jil Sander', note: '極簡設計', cat: '精品' },
+      { zone: 'Hill Side', name: 'Stone Island', note: '機能潮流', cat: '潮流' },
+      { zone: 'Hill Side', name: 'Staub', note: '鑄鐵鍋具', cat: '生活' },
+      { zone: 'Hill Side', name: 'T-fal', note: '廚房家電', cat: '生活' },
+      { zone: 'Hill Side', name: 'Shake Shack', note: '漢堡美食', cat: '美食' },
+      { zone: 'Hill Side', name: 'ITADAKI TERRACE', note: '山丘美食街', cat: '美食' },
+
+      // East Zone (東區)
+      { zone: 'East Zone', name: 'Pokémon Store', note: '2630 號・富士山限定皮卡丘', cat: '雜貨' },
+      { zone: 'East Zone', name: 'UNITED ARROWS', note: '2800 號・日系選貨', cat: '日系' },
+      { zone: 'East Zone', name: 'Urban Research', note: '3750 號・日系選貨', cat: '日系' },
+      { zone: 'East Zone', name: 'BEAMS', note: '日系選貨', cat: '日系' },
+      { zone: 'East Zone', name: 'Lowrys Farm', note: '日系女裝', cat: '日系' },
+      { zone: 'East Zone', name: 'Journal Standard', note: '日系選貨', cat: '日系' },
+      { zone: 'East Zone', name: 'Nano Universe', note: '日系選貨', cat: '日系' },
+      { zone: 'East Zone', name: 'FRED PERRY', note: '英倫休閒', cat: '休閒' },
+      { zone: 'East Zone', name: 'Nike', note: '運動主力', cat: '運動' },
+      { zone: 'East Zone', name: 'adidas', note: '運動主力', cat: '運動' },
+      { zone: 'East Zone', name: 'New Balance', note: '運動主力', cat: '運動' },
+      { zone: 'East Zone', name: 'ASICS', note: '運動主力', cat: '運動' },
+      { zone: 'East Zone', name: 'PUMA', note: '運動休閒', cat: '運動' },
+      { zone: 'East Zone', name: 'Onitsuka Tiger', note: '鬼塚虎', cat: '運動' },
+      { zone: 'East Zone', name: 'ABC-MART', note: '綜合鞋款', cat: '運動' },
+      { zone: 'East Zone', name: 'Salomon', note: '越野機能鞋', cat: '戶外' },
+      { zone: 'East Zone', name: 'Columbia', note: '戶外休閒', cat: '戶外' },
+      { zone: 'East Zone', name: 'Timberland', note: '靴款戶外', cat: '戶外' },
+      { zone: 'East Zone', name: 'PORTER（吉田）', note: '日系包款', cat: '包款' },
+      { zone: 'East Zone', name: 'Francfranc', note: '居家雜貨', cat: '生活' },
+      { zone: 'East Zone', name: 'LEGO（樂高）', note: '積木玩具', cat: '雜貨' },
+      { zone: 'East Zone', name: 'Lindt（瑞士蓮）', note: '巧克力', cat: '美食' },
+      { zone: 'East Zone', name: 'GODIVA', note: '巧克力飲品', cat: '美食' },
+      { zone: 'East Zone', name: 'Food Bazaar', note: '東區美食街', cat: '美食' },
+
+      // West Zone (西區)
+      { zone: 'West Zone', name: 'Tommy Hilfiger', note: '2120 號・美式休閒', cat: '休閒' },
+      { zone: 'West Zone', name: 'Polo Ralph Lauren', note: '美式經典', cat: '休閒' },
+      { zone: 'West Zone', name: 'Lacoste', note: '經典休閒', cat: '休閒' },
+      { zone: 'West Zone', name: 'Levi\'s', note: '丹寧牛仔', cat: '休閒' },
+      { zone: 'West Zone', name: 'GAP', note: '美式休閒', cat: '休閒' },
+      { zone: 'West Zone', name: 'agnes b. Voyage', note: '包款配件', cat: '包款' },
+      { zone: 'West Zone', name: 'Coach', note: '輕奢包款', cat: '包款' },
+      { zone: 'West Zone', name: 'Kate Spade', note: '輕奢包款', cat: '包款' },
+      { zone: 'West Zone', name: 'Michael Kors', note: '輕奢包款', cat: '包款' },
+      { zone: 'West Zone', name: 'Samsonite', note: '行李箱', cat: '包款' },
+      { zone: 'West Zone', name: 'Under Armour', note: '機能運動', cat: '運動' },
+      { zone: 'West Zone', name: 'The North Face', note: '戶外保暖', cat: '戶外' },
+      { zone: 'West Zone', name: 'Montbell', note: '日系戶外（或周邊）', cat: '戶外' },
+      { zone: 'West Zone', name: 'Gucci', note: '精品', cat: '精品' },
+      { zone: 'West Zone', name: 'Prada / Miu Miu', note: '精品', cat: '精品' },
+      { zone: 'West Zone', name: 'Burberry', note: '精品', cat: '精品' },
+      { zone: 'West Zone', name: 'Moncler', note: '羽絨精品', cat: '精品' },
+      { zone: 'West Zone', name: 'Furla', note: '皮件包款', cat: '包款' },
+      { zone: 'West Zone', name: 'Longchamp', note: '摺疊包', cat: '包款' },
+      { zone: 'West Zone', name: 'Seiko', note: '腕錶', cat: '生活' },
+      { zone: 'West Zone', name: 'Citizen', note: '腕錶', cat: '生活' },
+      { zone: 'West Zone', name: 'Le Creuset', note: '鑄鐵鍋', cat: '生活' },
+      { zone: 'West Zone', name: 'Starbucks（西區）', note: '咖啡休息', cat: '美食' }
     ];
 
     // ==================== 行前清單（夥伴版：含生活用品） ====================
@@ -528,7 +628,7 @@
         items: [
           { id: 'p1', text: '護照正本（效期 6 個月以上，免稅每天都要隨身帶）' },
           { id: 'p2', text: 'Visit Japan Web（VJW）填妥並截圖 QR Code' },
-          { id: 'p3', text: 'Suica（西瓜卡）每人一張，先儲值 ¥3,000～¥4,000' },
+          { id: 'p3', text: 'Suica（西瓜卡）每人一張（iPhone 可直接用 Apple Wallet 加入並儲值），先存 ¥3,000～¥4,000' },
           { id: 'p4', text: '網卡／eSIM 或漫遊已開通' }
         ]
       },
@@ -592,131 +692,94 @@
 
     // ==================== 共用工具 ====================
     function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      t.classList.remove('opacity-0');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => t.classList.add('opacity-0'), 1800);
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 1800);
     }
 
-    function copyText(text, msg = '已複製') {
-      const el = document.createElement('textarea');
-      el.value = text;
-      el.style.position = 'fixed';
-      el.style.opacity = '0';
-      document.body.appendChild(el);
-      el.select();
+    function copyText(text, msg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
       try {
         document.execCommand('copy');
-        showToast(msg);
+        showToast(msg || '已複製到剪貼簿');
       } catch (e) {
         showToast('複製失敗，請長按手動複製');
       }
-      document.body.removeChild(el);
+      document.body.removeChild(ta);
     }
 
-    // ==================== 人數切換（4 <-> 4→5） ====================
     function toggleGroupSize() {
       isFivePeople = !isFivePeople;
       localStorage.setItem('tf2027_5p', isFivePeople ? '1' : '0');
       applyGroupSize();
+      selectDay(currentDay);
+      renderPartnerChecklist();
       showToast(isFivePeople ? '已切換為 4 → 5 人版' : '已切換為 4 人版');
     }
 
     function applyGroupSize() {
       const btn = document.getElementById('groupToggleBtn');
       const badge = document.getElementById('overviewCountBadge');
-      const pCard = document.getElementById('partnerFlightCard');
-      if (isFivePeople) {
-        btn.textContent = '4 → 5 人';
-        btn.classList.add('bg-[#E07A5F]', 'text-white');
-        btn.classList.remove('bg-[#E8E2D9]', 'text-[#1D3557]');
-        badge.textContent = '4 → 5 位大人';
-        pCard.classList.remove('hidden');
-      } else {
-        btn.textContent = '4 位大人';
-        btn.classList.remove('bg-[#E07A5F]', 'text-white');
-        btn.classList.add('bg-[#E8E2D9]', 'text-[#1D3557]');
-        badge.textContent = '4 位大人';
-        pCard.classList.add('hidden');
-      }
-      renderDay(currentDay);
-      renderPartnerChecklist();
+      const partnerCard = document.getElementById('partnerFlightCard');
+      if (btn) btn.textContent = isFivePeople ? '4 → 5 人' : '4 位大人';
+      if (badge) badge.textContent = isFivePeople ? '4 → 5 位大人' : '4 位大人';
+      if (partnerCard) partnerCard.classList.toggle('hidden', !isFivePeople);
     }
 
-    // ==================== 分頁切換 ====================
     function switchTab(tab) {
-      ['overview', 'itinerary', 'outlets', 'tools', 'fj'].forEach(id => {
-        document.getElementById('page-' + id).classList.toggle('hidden', id !== tab);
+      ['overview', 'itinerary', 'outlets', 'tools', 'fj'].forEach(t => {
+        const el = document.getElementById('page-' + t);
+        if (el) el.classList.toggle('hidden', t !== tab);
       });
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      const activeBtn = document.getElementById('tab-' + tab);
-      if (activeBtn) activeBtn.classList.add('active');
-
-      // 切換 FJ 深色主題
-      const isFJ = tab === 'fj';
-      document.body.classList.toggle('fj-mode', isFJ);
-      const header = document.getElementById('appHeader');
-      const nav = document.getElementById('bottomNav');
-      if (isFJ) {
-        header.className = 'sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-700 px-4 py-3 transition-colors duration-300';
-        document.getElementById('headerTitle').className = 'text-lg font-bold text-white leading-tight';
-        document.getElementById('headerSub').className = 'text-xs font-semibold tracking-wider text-amber-400';
-        nav.className = 'fixed bottom-0 inset-x-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-700 px-3 py-2 transition-colors duration-300';
-      } else {
-        header.className = 'sticky top-0 z-30 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E5E0D8] px-4 py-3 transition-colors duration-300';
-        document.getElementById('headerTitle').className = 'text-lg font-bold text-[#1D3557] leading-tight';
-        document.getElementById('headerSub').className = 'text-xs font-semibold tracking-wider text-[#457B9D]';
-        nav.className = 'fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E5E0D8] px-3 py-2 transition-colors duration-300';
-      }
+      ['overview', 'itinerary', 'outlets', 'tools'].forEach(t => {
+        const btn = document.getElementById('tab-' + t);
+        if (btn) btn.classList.toggle('active', t === tab);
+      });
+      document.body.classList.toggle('fj-mode', tab === 'fj');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== 每日行程渲染 ====================
     function selectDay(day) {
       currentDay = day;
       for (let i = 1; i <= 5; i++) {
-        document.getElementById('dayPill-' + i).classList.toggle('active', i === day);
+        const pill = document.getElementById('dayPill-' + i);
+        if (pill) pill.classList.toggle('active', i === day);
       }
-      renderDay(day);
-    }
-
-    function renderDay(day) {
       const data = ITINERARY_DATA[day];
       const container = document.getElementById('dayContent');
-      const items = data.items.filter(it => !it.only5p || isFivePeople);
+      if (!data || !container) return;
 
+      const items = data.items.filter(it => !it.only5p || isFivePeople);
       container.innerHTML = `
         <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm">
-          <p class="text-xs font-bold text-[#E07A5F]">${data.title}</p>
-          <h2 class="text-lg font-bold text-[#1D3557] mt-0.5">${data.subtitle}</h2>
+          <h2 class="text-lg font-bold text-[#1D3557]">${data.title}</h2>
+          <p class="text-sm text-gray-600 mt-0.5">${data.subtitle}</p>
         </div>
         <div class="space-y-3">
-          ${items.map(item => `
-            <div class="rounded-2xl bg-white border ${item.only5p ? 'border-[#E07A5F]/60 bg-[#FFF9F6]' : 'border-[#E5E0D8]'} p-4 shadow-sm space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#1D3557]/10 text-[#1D3557] shrink-0">${item.time}</span>
-                ${item.only5p ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E07A5F] text-white">1/7 會合</span>' : ''}
+          ${items.map(it => `
+            <div class="rounded-2xl bg-white border ${it.only5p ? 'border-[#E07A5F]/60 bg-[#FFF9F6]' : 'border-[#E5E0D8]'} p-4 shadow-sm space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#457B9D]/15 text-[#1D3557]">${it.time}</span>
+                ${it.only5p ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E07A5F]/20 text-[#9A3412]">1/7 會合</span>' : ''}
               </div>
-              <h3 class="text-base font-bold text-[#1D3557]">${item.title}</h3>
-              <p class="text-sm text-gray-700 leading-relaxed">${item.desc}</p>
-              ${item.transit ? `
-                <div class="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-xs font-medium text-[#457B9D] leading-relaxed">
-                  <i class="fa-solid fa-train-subway mr-1"></i>${item.transit}
-                </div>
-              ` : ''}
-              ${(item.mapcode || item.nav) ? `
+              <h3 class="text-base font-bold text-[#1D3557]">${it.title}</h3>
+              <p class="text-sm text-gray-700 leading-relaxed">${it.desc}</p>
+              ${it.transit ? `<div class="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-xs text-[#1D3557] leading-relaxed"><i class="fa-solid fa-train-subway text-[#E07A5F] mr-1.5"></i>${it.transit}</div>` : ''}
+              ${(it.mapcode || it.nav) ? `
                 <div class="flex flex-wrap gap-2 pt-1">
-                  ${item.mapcode ? `
-                    <button onclick="copyText('${item.mapcode}', '已複製 MapCode：${item.mapcode}')" class="px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs font-semibold text-[#1D3557] active:scale-95 transition">
-                      <i class="fa-solid fa-car mr-1"></i>${item.mapcode}
-                    </button>
-                  ` : ''}
-                  ${item.nav ? `
-                    <a href="${item.nav.startsWith('http') ? item.nav : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(item.nav)}" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#1D3557] text-white text-xs font-semibold active:scale-95 transition">
-                      <i class="fa-solid fa-location-arrow mr-1"></i>導航
-                    </a>
-                  ` : ''}
+                  ${it.mapcode ? `<button onclick="copyText('${it.mapcode}', '已複製 MapCode')" class="px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs font-semibold text-[#1D3557] active:scale-95 transition"><i class="fa-solid fa-car mr-1"></i>${it.mapcode}</button>` : ''}
+                  ${it.nav ? `<a href="${it.nav}" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#1D3557] text-white text-xs font-semibold active:scale-95 transition"><i class="fa-solid fa-location-arrow mr-1"></i>導航</a>` : ''}
                 </div>
               ` : ''}
             </div>
@@ -725,7 +788,36 @@
       `;
     }
 
-    // ==================== Outlets 渲染 ====================
+    // ==================== Outlets 互動功能（方案 A + B） ====================
+    const ZONE_ORDERS = {
+      'West Zone': ['West Zone', 'East Zone', 'Hill Side'],
+      'East Zone': ['East Zone', 'West Zone', 'Hill Side'],
+      'Hill Side': ['Hill Side', 'East Zone', 'West Zone']
+    };
+
+    function getBridgeHint(fromZ, toZ) {
+      if (fromZ === toZ) return '同區內步行即可抵達（約 2–5 分鐘）。';
+      const pair = [fromZ, toZ].sort().join('|');
+      if (pair === 'East Zone|West Zone') return '請走過 <strong>「希望大橋（希望の大橋）」</strong> 連接東區與西區（步行約 5–7 分鐘）。';
+      if (pair === 'East Zone|Hill Side') return '請走過 <strong>「夢之大橋（夢の大橋）」</strong> 連接東區與山丘區（步行約 5–8 分鐘，可順拍富士山）。';
+      return '需經過中間的 <strong>East Zone</strong>：先過橋到東區，再走另一座橋抵達（建議預留 10–15 分鐘）。';
+    }
+
+    function setParkingZone(zone) {
+      parkingZone = zone;
+      localStorage.setItem('tf2027_parking', zone);
+      ['West Zone', 'East Zone', 'Hill Side'].forEach(z => {
+        const el = document.getElementById('park-' + z);
+        if (!el) return;
+        if (z === zone) {
+          el.className = 'px-2 py-1.5 rounded-lg text-xs font-bold transition bg-[#E07A5F] text-white';
+        } else {
+          el.className = 'px-2 py-1.5 rounded-lg text-xs font-bold transition bg-white/10 text-white/80';
+        }
+      });
+      renderGeneratedRoute();
+    }
+
     function filterOutlets(zone) {
       currentZone = zone;
       document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
@@ -733,27 +825,147 @@
       renderOutlets();
     }
 
+    function toggleSelectOutlet(name) {
+      const idx = selectedOutlets.indexOf(name);
+      if (idx === -1) {
+        selectedOutlets.push(name);
+      } else {
+        selectedOutlets.splice(idx, 1);
+      }
+      localStorage.setItem('tf2027_selected_outlets', JSON.stringify(selectedOutlets));
+      renderGeneratedRoute();
+      renderOutlets();
+    }
+
+    function clearSelectedOutlets() {
+      selectedOutlets = [];
+      localStorage.setItem('tf2027_selected_outlets', '[]');
+      renderGeneratedRoute();
+      renderOutlets();
+      showToast('已清除已選品牌');
+    }
+
     function toggleOutlet(name) {
       visitedOutlets[name] = !visitedOutlets[name];
       localStorage.setItem('tf2027_outlets', JSON.stringify(visitedOutlets));
+      renderGeneratedRoute();
       renderOutlets();
+    }
+
+    function initRouteSelects() {
+      const datalist = document.getElementById('outletDatalist');
+      const fromInp = document.getElementById('routeFrom');
+      const toInp = document.getElementById('routeTo');
+      if (!datalist || !fromInp || !toInp) return;
+      datalist.innerHTML = OUTLET_BRANDS.map(b => `<option value="${b.name}">${b.zone}・${b.note}</option>`).join('');
+      fromInp.value = 'Pokémon Store';
+      toInp.value = 'The North Face';
+      updatePointRoute();
+    }
+
+    function updatePointRoute() {
+      const fromName = (document.getElementById('routeFrom')?.value || '').trim();
+      const toName = (document.getElementById('routeTo')?.value || '').trim();
+      const res = document.getElementById('routeResult');
+      if (!res) return;
+      if (!fromName || !toName) {
+        res.innerHTML = '請輸入起點與終點品牌（可直接打字搜尋全館任何品牌）。';
+        return;
+      }
+      if (fromName.toLowerCase() === toName.toLowerCase()) {
+        res.innerHTML = '你已經在這一間店了！';
+        return;
+      }
+      const fromB = OUTLET_BRANDS.find(b => b.name.toLowerCase() === fromName.toLowerCase());
+      const toB = OUTLET_BRANDS.find(b => b.name.toLowerCase() === toName.toLowerCase());
+
+      if (fromB && toB) {
+        res.innerHTML = `
+          <p class="font-bold text-[#1D3557] mb-1">${fromB.zone} → ${toB.zone}</p>
+          <p>${getBridgeHint(fromB.zone, toB.zone)}</p>
+        `;
+      } else {
+        const origin = encodeURIComponent(`Gotemba Premium Outlets ${fromName}`);
+        const dest = encodeURIComponent(`Gotemba Premium Outlets ${toName}`);
+        const gmapUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=walking`;
+        res.innerHTML = `
+          <p class="text-gray-700 mb-2">其中有品牌不在熱門 62 間內建索引中，你可以直接用 Google Maps 查館內步行路線：</p>
+          <a href="${gmapUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D3557] text-white font-semibold text-xs active:scale-95 transition">
+            <i class="fa-solid fa-diamond-turn-right"></i>Google Maps 步行導航
+          </a>
+        `;
+      }
+    }
+
+    function renderGeneratedRoute() {
+      const countEl = document.getElementById('selectedOutletCount');
+      const box = document.getElementById('generatedRoute');
+      if (!countEl || !box) return;
+      countEl.textContent = `已選 ${selectedOutlets.length} 間`;
+
+      if (selectedOutlets.length === 0) {
+        box.innerHTML = `<p class="text-white/75 leading-relaxed">在下方清單點選 <strong>「加入動線」</strong> 挑選想逛的品牌，系統就會依照你停車的 <strong>${parkingZone}</strong> 自動排好最順順序！</p>`;
+        return;
+      }
+
+      const order = ZONE_ORDERS[parkingZone] || ZONE_ORDERS['West Zone'];
+      const groups = order
+        .map(z => ({
+          zone: z,
+          brands: OUTLET_BRANDS.filter(b => b.zone === z && selectedOutlets.includes(b.name))
+        }))
+        .filter(g => g.brands.length > 0);
+
+      box.innerHTML = groups.map((g, i) => `
+        <div class="rounded-xl bg-white/10 p-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#F4A261]">第 ${i + 1} 站・${g.zone}</span>
+            <span class="text-[11px] text-white/70">${g.brands.length} 間</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${g.brands.map(b => {
+              const done = !!visitedOutlets[b.name];
+              return `<button onclick="toggleOutlet('${b.name.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg text-[11px] font-medium transition ${done ? 'bg-emerald-500/30 text-emerald-200 line-through' : 'bg-white/15 text-white'}">${done ? '✓ ' : ''}${b.name}</button>`;
+            }).join('')}
+          </div>
+          ${i < groups.length - 1 ? `<p class="text-[11px] text-white/70 pt-1 border-t border-white/10"><i class="fa-solid fa-arrow-down mr-1"></i>${getBridgeHint(g.zone, groups[i + 1].zone).replace(/<[^>]*>/g, '')}</p>` : ''}
+        </div>
+      `).join('');
     }
 
     function renderOutlets() {
       const list = document.getElementById('outletList');
-      const filtered = currentZone === 'ALL' ? OUTLET_BRANDS : OUTLET_BRANDS.filter(b => b.zone === currentZone);
+      const kw = (document.getElementById('outletSearch')?.value || '').trim().toLowerCase();
+      let filtered = currentZone === 'ALL' ? OUTLET_BRANDS : OUTLET_BRANDS.filter(b => b.zone === currentZone);
+      if (kw) {
+        filtered = filtered.filter(b =>
+          b.name.toLowerCase().includes(kw) ||
+          b.note.toLowerCase().includes(kw) ||
+          b.cat.toLowerCase().includes(kw)
+        );
+      }
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-center text-sm text-gray-500 py-6">找不到符合「${kw}」的品牌</p>`;
+        return;
+      }
+
       list.innerHTML = filtered.map(b => {
-        const done = !!visitedOutlets[b.name];
+        const isSelected = selectedOutlets.includes(b.name);
+        const safeName = b.name.replace(/'/g, "\\'");
         return `
-          <button onclick="toggleOutlet('${b.name.replace(/'/g, "\\'")}')" class="w-full text-left rounded-2xl border p-3.5 flex items-center justify-between transition ${done ? 'bg-emerald-50 border-emerald-200' : 'bg-white border-[#E5E0D8]'}">
-            <div>
-              <p class="font-bold text-sm ${done ? 'line-through text-gray-400' : 'text-[#1D3557]'}">${b.name}</p>
+          <div class="rounded-2xl border p-3 flex items-center justify-between gap-2 transition ${isSelected ? 'bg-[#FFF9F6] border-[#E07A5F]/60' : 'bg-white border-[#E5E0D8]'}">
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-[#1D3557] truncate">${b.name}</p>
               <p class="text-xs text-gray-500 mt-0.5">${b.zone}・${b.note}</p>
             </div>
-            <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-gray-300 text-transparent'}">
-              <i class="fa-solid fa-check text-xs"></i>
-            </div>
-          </button>
+            <button
+              onclick="toggleSelectOutlet('${safeName}')"
+              class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${isSelected ? 'bg-[#E07A5F] text-white' : 'bg-[#FAF8F5] border border-[#E5E0D8] text-[#1D3557]'}"
+            >
+              ${isSelected ? '✓ 已選' : '+ 加入'}
+            </button>
+          </div>
         `;
       }).join('');
     }
@@ -867,6 +1079,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyGroupSize();
       selectDay(1);
+      initRouteSelects();
+      setParkingZone(parkingZone);
       renderOutlets();
       renderPartnerChecklist();
       renderFJChecklist();

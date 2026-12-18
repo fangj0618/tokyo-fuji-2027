@@ -362,49 +362,16 @@
     </section>
 
     <!-- ================================================================ -->
-    <!-- 頁籤 4：工具 (日文溝通小卡 ＋ 夥伴版行前清單)                      -->
+    <!-- 頁籤 4：工具 (行前準備清單，日文小卡已移至 FJ 專屬頁)                -->
     <!-- ================================================================ -->
     <section id="tab-tools" class="tab-panel hidden space-y-5">
-      <!-- 日文溝通小卡 -->
-      <div class="space-y-3">
-        <h2 class="font-serif font-bold text-lg text-fuji flex items-center gap-2 px-1">
-          <i class="fa-solid fa-comments text-warmOrange"></i> 日文溝通小卡（可出示給店員）
-        </h2>
-
-        <div class="bg-white rounded-2xl border border-softBorder p-4 card-shadow-a space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-fuji bg-washi px-2.5 py-1 rounded-full border border-softBorder">1/5 淺草豪景飯店入住</span>
-            <button onclick="copyText('予約した2部屋（3名1室と1名1室）は同じグループです。可能であれば同じ階（隣同士）のお部屋にしていただけますか？また、1月7日のチェックアウト後、1月8日の再チェックインまで、28インチのスーツケースを4つ一晩お預かりいただくことは可能でしょうか？', '已複製日文')" class="text-xs text-warmOrange font-bold">
-              <i class="fa-regular fa-copy"></i> 複製
-            </button>
-          </div>
-          <p class="text-lg font-medium text-fuji leading-relaxed bg-washi p-3 rounded-xl border border-softBorder/70">
-            予約した2部屋（3名1室と1名1室）は同じグループです。可能であれば同じ階（隣同士）のお部屋にしていただけますか？また、1月7日のチェックアウト後、1月8日の再チェックインまで、28インチのスーツケースを4つ一晩お預かりいただくことは可能でしょうか？
-          </p>
-          <p class="text-xs text-fujiSoft">中文：我們預訂的兩間房是同一組旅客，方便安排同樓層／相鄰房嗎？另外 1/7 退房後到 1/8 再次入住期間，可以讓我們隔夜寄放 4 件 28 吋行李箱嗎？</p>
-        </div>
-
-        <div class="bg-white rounded-2xl border border-softBorder p-4 card-shadow-a space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-fuji bg-washi px-2.5 py-1 rounded-full border border-softBorder">1/7 TX 淺草營業所取車</span>
-            <button onclick="copyText('予約番号と運転免許証、翻訳文、パスポートです。スタッドレスタイヤの装着と、レンタルETCカードのセットを確認させてください。', '已複製日文')" class="text-xs text-warmOrange font-bold">
-              <i class="fa-regular fa-copy"></i> 複製
-            </button>
-          </div>
-          <p class="text-lg font-medium text-fuji leading-relaxed bg-washi p-3 rounded-xl border border-softBorder/70">
-            予約番号と運転免許証、翻訳文、パスポートです。スタッドレスタイヤの装着と、レンタルETCカードのセットを確認させてください。
-          </p>
-          <p class="text-xs text-fujiSoft">中文：這是預約編號、台灣駕照、日文譯本與護照。請幫我確認雪胎已安裝，以及租借的 ETC 卡已插入車機。</p>
-        </div>
-      </div>
-
-      <!-- 夥伴版可勾選行前清單 (付款方式只留 Suica) -->
+      <!-- 夥伴版可勾選行前清單 (含生活用品與冬季保暖) -->
       <div class="bg-white rounded-2xl border border-softBorder p-4 card-shadow-a space-y-3">
         <div class="flex items-center justify-between">
           <h2 class="font-serif font-bold text-lg text-fuji flex items-center gap-2">
             <i class="fa-solid fa-list-check text-warmOrange"></i> 行前準備清單
           </h2>
-          <span id="partner-progress" class="text-xs font-bold text-fujiSoft bg-washi px-2.5 py-1 rounded-full border border-softBorder">0/9</span>
+          <span id="partner-progress" class="text-xs font-bold text-fujiSoft bg-washi px-2.5 py-1 rounded-full border border-softBorder">0/15</span>
         </div>
         <div id="partner-checklist" class="space-y-2"></div>
       </div>
@@ -421,6 +388,39 @@
           <p class="text-sm text-slate-300 mt-0.5">主要駕駛：LEE FANG CHIEH｜密碼已驗證</p>
         </div>
         <span id="fj-progress" class="px-3 py-1 rounded-full bg-fjCyan/15 border border-fjCyan/40 text-fjCyan text-xs font-bold font-mono">0/10</span>
+      </div>
+
+      <!-- 日文溝通小卡 (已自工具頁移至 FJ 專屬頁) -->
+      <div class="bg-fjCard border border-slate-700 rounded-2xl p-4 card-shadow-b space-y-3">
+        <h2 class="text-base font-bold text-fjText flex items-center gap-2">
+          <i class="fa-solid fa-comments text-fjCyan"></i> 日文溝通小卡（出示給店員）
+        </h2>
+
+        <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-fjAmber bg-fjAmber/15 px-2.5 py-0.5 rounded-full border border-fjAmber/30">1/5 淺草豪景飯店入住</span>
+            <button onclick="copyText('予約した2部屋（3名1室と1名1室）は同じグループです。可能であれば同じ階（隣同士）のお部屋にしていただけますか？また、1月7日のチェックアウト後、1月8日の再チェックインまで、28インチのスーツケースを4つ一晩お預かりいただくことは可能でしょうか？', '已複製日文')" class="text-xs text-fjCyan font-bold flex items-center gap-1">
+              <i class="fa-regular fa-copy"></i> 複製
+            </button>
+          </div>
+          <p class="text-base font-medium text-fjText leading-relaxed">
+            予約した2部屋（3名1室と1名1室）は同じグループです。可能であれば同じ階（隣同士）のお部屋にしていただけますか？また、1月7日のチェックアウト後、1月8日の再チェックインまで、28インチのスーツケースを4つ一晩お預かりいただくことは可能でしょうか？
+          </p>
+          <p class="text-xs text-slate-400">中文：我們預訂的兩間房是同一組旅客，方便安排同樓層／相鄰房嗎？另外 1/7 退房後到 1/8 再次入住期間，可以讓我們隔夜寄放 4 件 28 吋行李箱嗎？</p>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-fjCyan bg-fjCyan/15 px-2.5 py-0.5 rounded-full border border-fjCyan/30">1/7 TX 淺草營業所取車</span>
+            <button onclick="copyText('予約番号と運転免許証、翻訳文、パスポートです。スタッドレスタイヤの装着と、レンタルETCカードのセットを確認させてください。', '已複製日文')" class="text-xs text-fjCyan font-bold flex items-center gap-1">
+              <i class="fa-regular fa-copy"></i> 複製
+            </button>
+          </div>
+          <p class="text-base font-medium text-fjText leading-relaxed">
+            予約番号と運転免許証、翻訳文、パスポートです。スタッドレスタイヤの装着と、レンタルETCカードのセットを確認させてください。
+          </p>
+          <p class="text-xs text-slate-400">中文：這是預約編號、台灣駕照、日文譯本與護照。請幫我確認雪胎已安裝，以及租借的 ETC 卡已插入車機。</p>
+        </div>
       </div>
 
       <!-- 私密財務與取車必備四寶 -->
@@ -700,7 +700,7 @@
       'West Zone': { order: '第 3 站・約 1 小時', desc: '1000–2000 號段｜收尾回停車場' }
     };
 
-    // 夥伴版行前清單（依指示付款方式只留 Suica，無信用卡／現金）
+    // 夥伴版行前清單（含證件、交通、冬季衣物與生活用品）
     const PARTNER_CHECKLIST = [
       { id: 'p1', text: '護照正本（效期 6 個月以上，免稅購物每日隨身帶）' },
       { id: 'p2', text: 'Visit Japan Web 填妥並截圖 QR Code' },
@@ -709,6 +709,12 @@
       { id: 'p5', text: '準備「1 晚輕便過夜包」（1/7 28 吋大箱留淺草飯店寄放）' },
       { id: 'p6', text: '冬季保暖穿搭（洋蔥式穿法、毛帽、圍巾、手套、防滑好走鞋）' },
       { id: 'p7', text: 'eSIM／漫遊確認開通' },
+      { id: 'p10', text: '保濕用品（護唇膏、護手霜、乳液、口罩；1 月日本室內外非常乾燥）' },
+      { id: 'p11', text: '個人常備藥（感冒藥、腸胃藥、止痛藥、OK繃、暈車藥）' },
+      { id: 'p12', text: '行動電源、充電線與多孔充電頭（行動電源務必隨身攜帶、不可託運）' },
+      { id: 'p13', text: '摺疊購物袋／環保袋（藥妝、超商與 Outlets 採買超實用）' },
+      { id: 'p14', text: '隨身衛生紙、濕紙巾與小塑膠袋（日本街頭垃圾桶較少）' },
+      { id: 'p15', text: '太陽眼鏡（富士山冬日白天陽光刺眼、開車也用得到）' },
       { id: 'p8', text: '1/7 新夥伴特別提醒：確認紅眼班機行李額度與 VJW，出關搭 Access 特急直達「都營淺草站 A2b 電梯出口」，08:40–08:55 會合', fiveOnly: true },
       { id: 'p9', text: '免稅消耗品回台前不可拆封；車上飲料零食暖暖包分開結帳' }
     ];

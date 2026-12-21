@@ -182,8 +182,8 @@
 
     <!-- ==================== 2. 每日行程頁 ==================== -->
     <section id="page-itinerary" class="hidden space-y-4">
-      <!-- Day 1-5 切換膠囊 -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+      <!-- Day 1-5 切換膠囊（凍結於頂部標題列下方） -->
+      <div class="sticky top-[68px] z-20 -mx-4 px-4 py-2.5 bg-[#FAF8F5]/95 backdrop-blur border-b border-[#E5E0D8]/60 flex gap-2 overflow-x-auto no-scrollbar">
         <button onclick="selectDay(1)" id="dayPill-1" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white border border-[#E5E0D8] text-[#1D3557] transition">D1・1/5</button>
         <button onclick="selectDay(2)" id="dayPill-2" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white border border-[#E5E0D8] text-[#1D3557] transition">D2・1/6</button>
         <button onclick="selectDay(3)" id="dayPill-3" class="day-pill shrink-0 px-4 py-2 rounded-full text-sm font-bold bg-white border border-[#E5E0D8] text-[#1D3557] transition">D3・1/7</button>
@@ -196,53 +196,54 @@
 
     <!-- ==================== 3. 御殿場 Outlets 頁 ==================== -->
     <section id="page-outlets" class="hidden space-y-4">
-      <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm space-y-2">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold text-[#1D3557]">御殿場 Premium Outlets</h2>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#E07A5F]/15 text-[#E07A5F]">1/8 13:00–16:30</span>
-        </div>
-        <p class="text-sm text-gray-600">自選想逛的品牌自動排動線，也能直接搜尋任何品牌查跨區或步行路線。<strong>16:30 準時上車回東京！</strong></p>
-        <div class="flex flex-wrap gap-2 pt-1">
-          <button onclick="copyText('50 315 543*66', '已複製御殿場 MapCode')" class="px-3 py-1.5 rounded-lg bg-[#FAF8F5] border border-[#E5E0D8] text-xs font-semibold text-[#1D3557]">
-            <i class="fa-solid fa-car mr-1"></i>50 315 543*66
-          </button>
-          <a href="https://www.google.com/maps/place//data=!4m2!3m1!19sChIJ1xlIF991GWARhCPTCES1sFA" target="_blank" class="px-3 py-1.5 rounded-lg bg-[#1D3557] text-white text-xs font-semibold">
-            <i class="fa-solid fa-location-arrow mr-1"></i>開啟導航
-          </a>
-        </div>
-      </div>
-
-      <!-- 方案 B：A店 → B店 快速查路線（可打字搜尋任何品牌） -->
+      <!-- 方案 B：A店 → B店 快速查路線（下拉選單＋自行輸入任何品牌） -->
       <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm space-y-3">
-        <h3 class="text-sm font-bold text-[#1D3557] flex items-center gap-2">
-          <i class="fa-solid fa-route text-[#E07A5F]"></i> 快速查路線（A 店 → B 店）
-        </h3>
-        <datalist id="outletDatalist"></datalist>
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#1D3557] flex items-center gap-2">
+            <i class="fa-solid fa-route text-[#E07A5F]"></i> 快速查路線（A 店 → B 店）
+          </h3>
+          <span class="text-[11px] text-gray-400">可下拉選或直接打字</span>
+        </div>
         <div class="grid grid-cols-1 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-gray-500 w-8 shrink-0">從</span>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-gray-500 w-8 shrink-0">從</span>
+              <select
+                id="routeFromSelect"
+                onchange="onRouteSelectChange('from')"
+                class="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+              ></select>
+            </div>
             <input
-              id="routeFrom"
+              id="routeFromCustom"
               type="text"
-              list="outletDatalist"
-              placeholder="輸入任何品牌名稱..."
+              placeholder="請自行輸入起點品牌名稱..."
               oninput="updatePointRoute()"
-              class="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+              class="hidden w-full ml-10 max-w-[calc(100%-2.5rem)] px-3 py-2 rounded-xl bg-white border border-[#E07A5F]/60 text-sm text-[#1D3557] focus:outline-none focus:border-[#E07A5F]"
             />
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-gray-500 w-8 shrink-0">到</span>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-gray-500 w-8 shrink-0">到</span>
+              <select
+                id="routeToSelect"
+                onchange="onRouteSelectChange('to')"
+                class="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+              ></select>
+            </div>
             <input
-              id="routeTo"
+              id="routeToCustom"
               type="text"
-              list="outletDatalist"
-              placeholder="輸入任何品牌名稱..."
+              placeholder="請自行輸入終點品牌名稱..."
               oninput="updatePointRoute()"
-              class="w-full px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+              class="hidden w-full ml-10 max-w-[calc(100%-2.5rem)] px-3 py-2 rounded-xl bg-white border border-[#E07A5F]/60 text-sm text-[#1D3557] focus:outline-none focus:border-[#E07A5F]"
             />
           </div>
         </div>
         <div id="routeResult" class="p-3 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-xs text-gray-700 leading-relaxed"></div>
+        <a href="https://www.premiumoutlets.co.jp/gotemba/brands/pdf/gotemba.pdf" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E5E0D8] text-xs font-bold text-[#1D3557] hover:bg-[#FAF8F5] active:scale-95 transition">
+          <i class="fa-solid fa-map text-[#E07A5F]"></i>開啟官方樓層地圖 PDF（對照相對位置與區號）
+        </a>
       </div>
 
       <!-- 方案 A：我的專屬逛街動線 -->
@@ -288,6 +289,32 @@
       </div>
 
       <div id="outletList" class="grid grid-cols-1 gap-2"></div>
+    </section>
+
+    <!-- ==================== 3.5 採買清單頁（自訂店家＋子項目） ==================== -->
+    <section id="page-shopping" class="hidden space-y-4">
+      <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-bold text-[#1D3557] flex items-center gap-2">
+            <i class="fa-solid fa-cart-shopping text-[#E07A5F]"></i> 我的採買清單
+          </h2>
+          <span id="shoppingProgress" class="text-xs font-bold text-[#E07A5F]">0 / 0</span>
+        </div>
+        <p class="text-xs text-gray-500">各自手機獨立紀錄！新增想逛的店家（如 UNIQLO、大創、Muji），再把要買的商品填在底下，買完打勾。</p>
+        <form onsubmit="addShoppingStore(event)" class="flex gap-2 pt-2">
+          <input
+            id="newStoreInput"
+            type="text"
+            placeholder="新增店家（例如：UNIQLO、大創、Muji）"
+            class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-sm text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+          />
+          <button type="submit" class="shrink-0 px-4 py-2 rounded-xl bg-[#1D3557] text-white text-xs font-bold active:scale-95 transition">
+            + 新增店家
+          </button>
+        </form>
+      </div>
+
+      <div id="shoppingListContainer" class="space-y-3"></div>
     </section>
 
     <!-- ==================== 4. 工具頁（精簡：行前準備清單＋生活用品） ==================== -->
@@ -376,21 +403,25 @@
   </main>
 
   <!-- 底部固定導覽列 -->
-  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E5E0D8] px-3 py-2 transition-colors duration-300">
-    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1.5">
-      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold text-gray-600 transition">
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-[#E5E0D8] px-2 py-2 transition-colors duration-300">
+    <div class="max-w-lg mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn active flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold text-gray-600 transition">
         <i class="fa-solid fa-house text-base mb-0.5"></i>
         <span>總覽</span>
       </button>
-      <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold text-gray-600 transition">
+      <button onclick="switchTab('itinerary')" id="tab-itinerary" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold text-gray-600 transition">
         <i class="fa-regular fa-calendar text-base mb-0.5"></i>
         <span>行程</span>
       </button>
-      <button onclick="switchTab('outlets')" id="tab-outlets" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold text-gray-600 transition">
+      <button onclick="switchTab('outlets')" id="tab-outlets" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold text-gray-600 transition">
         <i class="fa-solid fa-bag-shopping text-base mb-0.5"></i>
         <span>Outlets</span>
       </button>
-      <button onclick="switchTab('tools')" id="tab-tools" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-xs font-semibold text-gray-600 transition">
+      <button onclick="switchTab('shopping')" id="tab-shopping" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold text-gray-600 transition">
+        <i class="fa-solid fa-cart-shopping text-base mb-0.5"></i>
+        <span>採買</span>
+      </button>
+      <button onclick="switchTab('tools')" id="tab-tools" class="tab-btn flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-semibold text-gray-600 transition">
         <i class="fa-solid fa-list-check text-base mb-0.5"></i>
         <span>工具</span>
       </button>
@@ -435,6 +466,11 @@
     let visitedOutlets = JSON.parse(localStorage.getItem('tf2027_outlets') || '{}');
     let selectedOutlets = JSON.parse(localStorage.getItem('tf2027_selected_outlets') || '[]');
     let parkingZone = localStorage.getItem('tf2027_parking') || 'West Zone';
+    let shoppingData = JSON.parse(localStorage.getItem('tf2027_shopping') || 'null') || [
+      { id: 's_uniqlo', store: 'UNIQLO', items: [] },
+      { id: 's_muji', store: '無印良品 MUJI', items: [] },
+      { id: 's_daiso', store: '大創 DAISO', items: [] }
+    ];
     const ITINERARY_DATA = {
       1: {
         title: 'Day 1・1/5（二）',
@@ -738,11 +774,11 @@
     }
 
     function switchTab(tab) {
-      ['overview', 'itinerary', 'outlets', 'tools', 'fj'].forEach(t => {
+      ['overview', 'itinerary', 'outlets', 'shopping', 'tools', 'fj'].forEach(t => {
         const el = document.getElementById('page-' + t);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
-      ['overview', 'itinerary', 'outlets', 'tools'].forEach(t => {
+      ['overview', 'itinerary', 'outlets', 'shopping', 'tools'].forEach(t => {
         const btn = document.getElementById('tab-' + t);
         if (btn) btn.classList.toggle('active', t === tab);
       });
@@ -853,23 +889,42 @@
     }
 
     function initRouteSelects() {
-      const datalist = document.getElementById('outletDatalist');
-      const fromInp = document.getElementById('routeFrom');
-      const toInp = document.getElementById('routeTo');
-      if (!datalist || !fromInp || !toInp) return;
-      datalist.innerHTML = OUTLET_BRANDS.map(b => `<option value="${b.name}">${b.zone}・${b.note}</option>`).join('');
-      fromInp.value = 'Pokémon Store';
-      toInp.value = 'The North Face';
+      const fromSel = document.getElementById('routeFromSelect');
+      const toSel = document.getElementById('routeToSelect');
+      if (!fromSel || !toSel) return;
+      const optionsHtml =
+        OUTLET_BRANDS.map(b => `<option value="${b.name}">${b.name}（${b.zone}）</option>`).join('') +
+        `<option value="__CUSTOM__">＋ 自行輸入其他品牌...</option>`;
+      fromSel.innerHTML = optionsHtml;
+      toSel.innerHTML = optionsHtml;
+      fromSel.value = 'Pokémon Store';
+      toSel.value = 'The North Face';
+      updatePointRoute();
+    }
+
+    function onRouteSelectChange(which) {
+      const sel = document.getElementById(which === 'from' ? 'routeFromSelect' : 'routeToSelect');
+      const inp = document.getElementById(which === 'from' ? 'routeFromCustom' : 'routeToCustom');
+      if (!sel || !inp) return;
+      const isCustom = sel.value === '__CUSTOM__';
+      inp.classList.toggle('hidden', !isCustom);
+      if (isCustom) inp.focus();
       updatePointRoute();
     }
 
     function updatePointRoute() {
-      const fromName = (document.getElementById('routeFrom')?.value || '').trim();
-      const toName = (document.getElementById('routeTo')?.value || '').trim();
+      const fromSel = document.getElementById('routeFromSelect');
+      const toSel = document.getElementById('routeToSelect');
+      const fromName = fromSel?.value === '__CUSTOM__'
+        ? (document.getElementById('routeFromCustom')?.value || '').trim()
+        : (fromSel?.value || '').trim();
+      const toName = toSel?.value === '__CUSTOM__'
+        ? (document.getElementById('routeToCustom')?.value || '').trim()
+        : (toSel?.value || '').trim();
       const res = document.getElementById('routeResult');
       if (!res) return;
       if (!fromName || !toName) {
-        res.innerHTML = '請輸入起點與終點品牌（可直接打字搜尋全館任何品牌）。';
+        res.innerHTML = '請選擇重點品牌，或選「自行輸入其他品牌」並填入店名。';
         return;
       }
       if (fromName.toLowerCase() === toName.toLowerCase()) {
@@ -880,21 +935,152 @@
       const toB = OUTLET_BRANDS.find(b => b.name.toLowerCase() === toName.toLowerCase());
 
       if (fromB && toB) {
+        const gmapUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Gotemba Premium Outlets ' + fromB.name)}&destination=${encodeURIComponent('Gotemba Premium Outlets ' + toB.name)}&travelmode=walking`;
         res.innerHTML = `
           <p class="font-bold text-[#1D3557] mb-1">${fromB.zone} → ${toB.zone}</p>
-          <p>${getBridgeHint(fromB.zone, toB.zone)}</p>
+          <p class="mb-2">${getBridgeHint(fromB.zone, toB.zone)}</p>
+          <div class="p-2 rounded-lg bg-white border border-[#E5E0D8] space-y-1 mb-2">
+            <p><strong class="text-[#1D3557]">起點：</strong>${fromB.name}（${fromB.note}）</p>
+            <p><strong class="text-[#E07A5F]">終點：</strong>${toB.name}（${toB.note}）</p>
+          </div>
+          <a href="${gmapUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D3557] text-white font-semibold text-xs active:scale-95 transition">
+            <i class="fa-solid fa-diamond-turn-right"></i>Google Maps 步行導航
+          </a>
         `;
       } else {
         const origin = encodeURIComponent(`Gotemba Premium Outlets ${fromName}`);
         const dest = encodeURIComponent(`Gotemba Premium Outlets ${toName}`);
         const gmapUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=walking`;
         res.innerHTML = `
-          <p class="text-gray-700 mb-2">其中有品牌不在熱門 62 間內建索引中，你可以直接用 Google Maps 查館內步行路線：</p>
+          <p class="text-gray-700 mb-2">已帶入自訂品牌「<strong>${fromName}</strong> → <strong>${toName}</strong>」，點下方直接開啟外部導航：</p>
           <a href="${gmapUrl}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1D3557] text-white font-semibold text-xs active:scale-95 transition">
             <i class="fa-solid fa-diamond-turn-right"></i>Google Maps 步行導航
           </a>
         `;
       }
+    }
+
+    // ==================== 採買清單（自訂店家＋商品子項目） ====================
+    function saveShoppingData() {
+      localStorage.setItem('tf2027_shopping', JSON.stringify(shoppingData));
+    }
+
+    function addShoppingStore(e) {
+      e.preventDefault();
+      const inp = document.getElementById('newStoreInput');
+      const name = (inp?.value || '').trim();
+      if (!name) return;
+      shoppingData.unshift({
+        id: 's_' + Date.now(),
+        store: name,
+        items: []
+      });
+      inp.value = '';
+      saveShoppingData();
+      renderShoppingList();
+      showToast(`已新增店家「${name}」`);
+    }
+
+    function deleteShoppingStore(storeId) {
+      shoppingData = shoppingData.filter(s => s.id !== storeId);
+      saveShoppingData();
+      renderShoppingList();
+    }
+
+    function addShoppingItem(e, storeId) {
+      e.preventDefault();
+      const inp = document.getElementById('itemInput-' + storeId);
+      const name = (inp?.value || '').trim();
+      if (!name) return;
+      const store = shoppingData.find(s => s.id === storeId);
+      if (!store) return;
+      store.items.push({
+        id: 'i_' + Date.now(),
+        text: name,
+        done: false
+      });
+      inp.value = '';
+      saveShoppingData();
+      renderShoppingList();
+    }
+
+    function toggleShoppingItem(storeId, itemId) {
+      const store = shoppingData.find(s => s.id === storeId);
+      if (!store) return;
+      const item = store.items.find(i => i.id === itemId);
+      if (!item) return;
+      item.done = !item.done;
+      saveShoppingData();
+      renderShoppingList();
+    }
+
+    function deleteShoppingItem(storeId, itemId) {
+      const store = shoppingData.find(s => s.id === storeId);
+      if (!store) return;
+      store.items = store.items.filter(i => i.id !== itemId);
+      saveShoppingData();
+      renderShoppingList();
+    }
+
+    function renderShoppingList() {
+      const container = document.getElementById('shoppingListContainer');
+      const prog = document.getElementById('shoppingProgress');
+      if (!container) return;
+
+      let total = 0;
+      let done = 0;
+      shoppingData.forEach(s => {
+        s.items.forEach(i => {
+          total++;
+          if (i.done) done++;
+        });
+      });
+      if (prog) prog.textContent = `${done} / ${total}`;
+
+      if (shoppingData.length === 0) {
+        container.innerHTML = `<div class="rounded-2xl bg-white border border-[#E5E0D8] p-6 text-center text-sm text-gray-500">還沒有店家，在上方輸入「UNIQLO」或「大創」開始建立你的採買清單吧！</div>`;
+        return;
+      }
+
+      container.innerHTML = shoppingData.map(s => `
+        <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-[#1D3557] flex items-center gap-2">
+              <i class="fa-solid fa-store text-[#457B9D]"></i>
+              <span>${s.store}</span>
+            </h3>
+            <button onclick="deleteShoppingStore('${s.id}')" class="text-xs text-gray-400 hover:text-rose-500 px-2 py-1" title="刪除店家">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+          <div class="space-y-1.5">
+            ${s.items.length === 0 ? `<p class="text-xs text-gray-400 pl-1">尚未新增商品</p>` : s.items.map(it => `
+              <div class="flex items-center justify-between gap-2 p-2 rounded-xl ${it.done ? 'bg-[#FAF8F5]' : 'bg-[#FAF8F5]/50'}">
+                <button onclick="toggleShoppingItem('${s.id}', '${it.id}')" class="flex-1 flex items-center gap-2.5 text-left min-w-0">
+                  <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${it.done ? 'bg-[#457B9D] border-[#457B9D] text-white' : 'border-gray-300 text-transparent'}">
+                    <i class="fa-solid fa-check text-[10px]"></i>
+                  </span>
+                  <span class="text-sm truncate ${it.done ? 'line-through text-gray-400' : 'text-gray-800'}">${it.text}</span>
+                </button>
+                <button onclick="deleteShoppingItem('${s.id}', '${it.id}')" class="text-gray-300 hover:text-rose-400 px-1.5 shrink-0">
+                  <i class="fa-solid fa-xmark text-xs"></i>
+                </button>
+              </div>
+            `).join('')}
+          </div>
+          <form onsubmit="addShoppingItem(event, '${s.id}')" class="flex gap-2 pt-1">
+            <input
+              id="itemInput-${s.id}"
+              type="text"
+              placeholder="新增要買的商品..."
+              class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] text-xs text-[#1D3557] focus:outline-none focus:border-[#457B9D]"
+            />
+            <button type="submit" class="shrink-0 px-3 py-1.5 rounded-xl bg-[#E07A5F] text-white text-xs font-bold active:scale-95 transition">
+              加入
+            </button>
+          </form>
+        </div>
+      `).join('');
     }
 
     function renderGeneratedRoute() {
@@ -1082,6 +1268,7 @@
       initRouteSelects();
       setParkingZone(parkingZone);
       renderOutlets();
+      renderShoppingList();
       renderPartnerChecklist();
       renderFJChecklist();
       renderMapcodes();

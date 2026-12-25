@@ -73,10 +73,7 @@
         <p id="headerSub" class="text-xs font-semibold tracking-wider text-[#457B9D]">2027.01.05 – 01.09</p>
         <h1 id="headerTitle" class="text-lg font-bold text-[#1D3557] leading-tight">東京・富士山自駕之旅</h1>
       </div>
-      <!-- 靜態人數徽章：已鎖定 4→5 人版本 -->
-      <span class="shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#E8E2D9] text-[#1D3557]">
-        5 位大人 (4+1)
-      </span>
+      <a href="money/" class="shrink-0 px-4 py-2.5 rounded-full text-base font-bold bg-[#E07A5F] text-[#1D3557] active:scale-95 transition">記帳 ›</a>
     </div>
   </header>
 
@@ -85,6 +82,10 @@
 
     <!-- ==================== 1. 總覽頁 ==================== -->
     <section id="page-overview" class="space-y-4">
+      <a href="money/" class="flex items-center justify-between gap-3 rounded-2xl bg-[#1D3557] text-white p-4 shadow-sm active:scale-[0.99] transition">
+        <span><strong class="block text-base">東京記帳＋退稅</strong><span class="text-sm text-white/80">記花費、收退稅收據、看機場步驟</span></span>
+        <i class="fa-solid fa-chevron-right"></i>
+      </a>
       <!-- 歡迎主視覺卡 -->
       <div class="rounded-2xl bg-gradient-to-br from-[#1D3557] to-[#457B9D] text-white p-5 shadow-md">
         <div class="flex items-center justify-between mb-2">
@@ -391,7 +392,7 @@
       <div class="rounded-2xl bg-slate-800 border border-slate-700 p-4 space-y-2.5 text-sm">
         <h3 class="font-bold text-sky-400 flex items-center gap-2"><i class="fa-solid fa-car"></i> 租車關鍵資訊</h3>
         <p class="text-slate-200">門市：NIPPON Rent-A-Car TX 淺草營業所（050-1712-2596）</p>
-        <p class="text-slate-200">金額：<strong class="text-amber-400">¥40,700</strong>（取車現場刷末四碼 <strong class="text-amber-400">5663</strong>）</p>
+        <p class="text-slate-200">金額：<strong class="text-amber-400">¥40,700</strong>（取車現場刷訂車用的那張卡）</p>
         <p class="text-slate-200">油種：<strong class="text-rose-400">レギュラー（Regular／紅色油槍）</strong>・留收據</p>
         <p class="text-slate-300 text-xs pt-1">撤退基準：1/7 逾 15:15 略過西湖根場；1/8 <strong>16:30 準時離開御殿場</strong>。</p>
       </div>
@@ -511,7 +512,7 @@
           { time: '19:05–19:15', title: '飯店 Check-in ＆ 安置行李', desc: '確認同樓層／相鄰房，以及 1/7–1/8 隔夜寄放 4 件大箱。' },
           { time: '20:00–20:30', title: '淺草晚餐', desc: 'Sasaya 壽喜燒（預約 20:30 當緩衝），或免訂位的 おでん屋 たけし 關東煮。' },
           { time: '21:30', title: '夜拍淺草寺・雷門與五重塔', desc: '打燈至 23:00，人少好拍。' },
-          { time: '22:00–23:30', title: '唐吉訶德 淺草店（24H）', desc: '步行 1 分鐘即達飯店。提醒：車上要喝的飲料零食與暖暖包請分開結帳，勿封入免稅袋！' }
+          { time: '22:00–23:30', title: '唐吉訶德 淺草店（24H）', desc: '步行 1 分鐘即達飯店。提醒：車上要喝的飲料零食與暖暖包請分開結帳，不要和退稅的東西同一張收據（用掉一樣，整張都不能退）。' }
         ]
       },
       2: {
@@ -606,6 +607,7 @@
             transit: '淺草飯店 → 計程車約 10 分鐘 → 京成上野站（藍色 Skyliner 售票機掃 QR Code 劃位）'
           },
           { time: '12:20（備選 12:00）', title: '搭乘京成 Skyliner', desc: '全車對號座，約 41 分鐘直達成田機場 T2（13:01 抵達），離 15:30 起飛時間充裕。' },
+          { time: '13:05', title: '成田 T2：先辦退稅確認，再託運行李', desc: '到 3 樓出發大廳、報到櫃檯 A 附近的海關機器（Customs Tax Refund）刷護照，<strong>看到綠燈先拍照留存</strong>。<strong>行李託運後就不能補辦退稅。</strong>搭長榮的夥伴請到第 1 航廈 4 樓辦理。<br><a href="money/" class="font-bold text-[#E07A5F] underline">打開東京記帳，看機場步驟</a>', highlight: true, badge: '退稅' },
           { time: '15:30–18:35', title: '國泰 CX451 返台', desc: '18:35 抵達桃園機場第一航廈（T1）。' }
         ]
       }
@@ -723,10 +725,10 @@
 
     // ==================== FJ 專屬檢核清單 ====================
     const FJ_CHECKLIST = [
-      { id: 'fj1', text: '台灣駕照正本（LEE FANG CHIEH 本人）' },
+      { id: 'fj1', text: '台灣駕照正本（駕駛本人）' },
       { id: 'fj2', text: '台灣駕照日文譯本（監理站申請，非國際駕照）' },
       { id: 'fj3', text: '護照正本' },
-      { id: 'fj4', text: '實體信用卡（末四碼 5663，取車刷 ¥40,700）' },
+      { id: 'fj4', text: '實體信用卡（訂車用的那張，取車刷 ¥40,700）' },
       { id: 'fj5', text: '淺草豪景飯店 Email 確認同樓層＋1/7–1/8 隔夜寄物' },
       { id: 'fj6', text: 'TX 淺草營業所確認取車時間（08:00 或延後至 08:30）' },
       { id: 'fj7', text: 'Day 1 Sasaya 壽喜燒預約 20:30' },
@@ -813,7 +815,7 @@
             <div class="rounded-2xl bg-white border ${it.highlight ? 'border-[#E07A5F]/60 bg-[#FFF9F6]' : 'border-[#E5E0D8]'} p-4 shadow-sm space-y-2">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#457B9D]/15 text-[#1D3557]">${it.time}</span>
-                ${it.highlight ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E07A5F]/20 text-[#9A3412]">1/7 會合</span>' : ''}
+                ${it.highlight ? '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E07A5F]/20 text-[#9A3412]">' + (it.badge || '1/7 會合') + '</span>' : ''}
               </div>
               <h3 class="text-base font-bold text-[#1D3557]">${it.title}</h3>
               <p class="text-sm text-gray-700 leading-relaxed">${it.desc}</p>

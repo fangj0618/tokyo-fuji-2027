@@ -62,6 +62,8 @@
       background-color: #1D3557;
       color: #FFFFFF;
     }
+    #couponCard summary::-webkit-details-marker { display: none; }
+    #couponCard[open] .coupon-arrow { transform: rotate(180deg); }
   </style>
 </head>
 <body class="min-h-screen pb-24 transition-colors duration-300">
@@ -328,6 +330,18 @@
           </button>
         </form>
       </div>
+
+      <details id="couponCard" class="rounded-2xl bg-white border border-[#E5E0D8] shadow-sm">
+        <summary class="p-4 flex items-center justify-between gap-2 cursor-pointer list-none">
+          <span class="text-base font-bold text-[#1D3557] flex items-center gap-2"><i class="fa-solid fa-ticket text-[#E07A5F]"></i> 購物優惠券</span>
+          <span class="text-xs font-bold text-[#457B9D]">9 家店 <i class="coupon-arrow fa-solid fa-chevron-down ml-1 transition"></i></span>
+        </summary>
+        <div class="px-4 pb-4 space-y-3">
+          <p class="text-xs text-gray-600 leading-relaxed bg-[#FAF8F5] rounded-xl p-3"><strong class="text-[#E07A5F]">結帳「前」先出示優惠券和護照</strong>，付款後就不能補。折扣當場扣，消費稅另外在機場退。每次結帳只能用一張，部分商品不適用。</p>
+          <div id="couponList" class="space-y-3"></div>
+          <p class="text-[11px] text-gray-400">2026/12/27 查詢，內容以優惠券頁面和店家公告為準。</p>
+        </div>
+      </details>
 
       <div id="shoppingListContainer" class="space-y-3"></div>
     </section>
@@ -959,6 +973,47 @@
         `;
       }
     }
+
+    // ==================== 購物優惠券（店名、折扣、條件、期限、連結） ====================
+    const COUPONS = [
+      ['順路會經過', [
+        ['唐吉訶德', '5%／7%', '含稅滿 11,000 折 5%、滿 33,000 折 7%。<strong class="text-[#E07A5F]">不收截圖</strong>，結帳時連網點這裡，開官方條碼給店員掃。酒類不適用', '', 'https://japanportal.donki-global.com/coupon/?ptcd=0099000503'],
+        ['BicCamera', '3%～7%', '家電、相機、手錶 7%，藥妝食品 5%，清酒 3%。可先截圖', '2027/4/30', 'https://livejapan.com/public/operation/coupon/biccamera/zh-tw.html'],
+        ['山田電機 LABI', '最高 7%', '限指定商品', '2027/3/31', 'https://livejapan.com/public/operation/coupon/yamadadenki/zh-tw.html'],
+        ['松坂屋・大丸', '5%', '含稅滿 3,000。食品、精品、手錶、特價品不適用', '2027/8/31', 'https://fun-japan.jp/tw/light-coupons/35']
+      ]],
+      ['藥妝店', [
+        ['SUNDRUG 尚都樂客', '3%～7%', '未稅滿 1 萬折 3%、3 萬折 5%、5 萬折 7%', '', 'https://livejapan.com/public/operation/coupon/sundrug/zh-tw.html'],
+        ['SUGI 杉藥局', '4%～8%', '滿 1 萬折 4%、3 萬折 6%、5 萬折 8%', '2027/2/28', 'https://fun-japan.jp/tw/light-coupons/50'],
+        ['KoKuMiN 國民藥妝', '5%／8%', '滿 1 萬折 5%、3 萬折 8%。每人限用一次', '2027/12/31', 'https://matcha-jp.com/tw/coupon/123']
+      ]],
+      ['有去再用', [
+        ['EDION 愛電王', '5%／7%', '家電、相機、手錶 7%，藥妝食品 5%', '2027/12/31', 'https://livejapan.com/public/operation/coupon/edion/zh-tw.html'],
+        ['ANA 免稅店 成田 T1', '5%', '夥伴回程的航廈，出境後才逛得到。白色戀人、獺祭不適用', '2027/3/31', 'https://fun-japan.jp/tw/light-coupons/48']
+      ]]
+    ];
+
+    function renderCoupons() {
+      const box = document.getElementById('couponList');
+      if (!box) return;
+      box.innerHTML = COUPONS.map(([group, shops]) => `
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-bold text-[#457B9D]">${group}</h3>
+          ${shops.map(([name, off, note, until, url]) => `
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 p-3 rounded-xl bg-[#FAF8F5] border border-[#E5E0D8] active:scale-[.98] transition">
+              <span class="flex-1 min-w-0">
+                <span class="flex items-baseline justify-between gap-2">
+                  <strong class="text-sm text-[#1D3557]">${name}</strong>
+                  <strong class="text-sm text-[#E07A5F] shrink-0">${off}</strong>
+                </span>
+                <span class="block text-xs text-gray-600 leading-relaxed mt-0.5">${note}</span>
+                <span class="block text-[11px] text-gray-400 mt-0.5">${until ? '到 ' + until : '頁面沒寫期限，出發前再確認'}</span>
+              </span>
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs text-[#457B9D] shrink-0"></i>
+            </a>`).join('')}
+        </div>`).join('');
+    }
+    renderCoupons();
 
     // ==================== 採買清單（自訂店家＋商品子項目） ====================
     function saveShoppingData() {

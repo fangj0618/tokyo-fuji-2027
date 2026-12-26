@@ -62,7 +62,8 @@
       background-color: #1D3557;
       color: #FFFFFF;
     }
-    #couponCard summary::-webkit-details-marker { display: none; }
+    #couponCard summary::-webkit-details-marker, #spotCard summary::-webkit-details-marker { display: none; }
+    #spotCard[open] .spot-arrow { transform: rotate(180deg); }
     #couponCard[open] .coupon-arrow { transform: rotate(180deg); }
   </style>
 </head>
@@ -94,7 +95,23 @@
         <p class="text-sm text-white/85 mt-2 leading-relaxed">
           前兩天漫步淺草、清澄白河、藏前與神樂坂；後兩天自駕環富士山、逛御殿場 Outlets，最後搭 Skyliner 輕鬆返台。
         </p>
+        <div id="countdown" class="mt-4 rounded-xl bg-white/15 px-4 py-3 flex items-center justify-between gap-3"></div>
       </div>
+
+      <!-- 必拍打卡 -->
+      <details id="spotCard" class="rounded-2xl bg-white border border-[#E5E0D8] shadow-sm">
+        <summary class="p-4 cursor-pointer list-none">
+          <span class="flex items-center justify-between gap-2">
+            <span class="text-base font-bold text-[#1D3557] flex items-center gap-2"><i class="fa-solid fa-camera text-[#E07A5F]"></i> 必拍打卡</span>
+            <span class="text-xs font-bold text-[#457B9D]"><span id="spotProgress"></span> <i class="spot-arrow fa-solid fa-chevron-down ml-1 transition"></i></span>
+          </span>
+          <span class="block h-1.5 rounded-full bg-[#E5E0D8] mt-3 overflow-hidden"><span id="spotBar" class="block h-full rounded-full bg-[#E07A5F] transition-all" style="width:0"></span></span>
+        </summary>
+        <div class="px-4 pb-4 space-y-4">
+          <p class="text-xs text-gray-500">拍到、吃到就點一下，按錯再點一次。各自手機獨立紀錄。</p>
+          <div id="spotAll" class="space-y-4"></div>
+        </div>
+      </details>
 
       <!-- 航班資訊 -->
       <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm space-y-3">
@@ -820,6 +837,7 @@
         <div class="rounded-2xl bg-white border border-[#E5E0D8] p-4 shadow-sm">
           <h2 class="text-lg font-bold text-[#1D3557]">${data.title}</h2>
           <p class="text-sm text-gray-600 mt-0.5">${data.subtitle}</p>
+          <div id="daySpots" class="mt-3 pt-3 border-t border-[#E5E0D8]"></div>
         </div>
         <div class="space-y-3">
           ${items.map(it => `
@@ -841,6 +859,7 @@
           `).join('')}
         </div>
       `;
+      renderSpots();
     }
 
     // ==================== Outlets 互動功能（方案 A + B） ====================
@@ -1219,6 +1238,64 @@
       }).join('');
     }
 
+    // ==================== 出發倒數 ====================
+    function tripStatus(now = new Date()) {
+      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+      const left = Math.round((Date.UTC(2027, 0, 5) - today) / 864e5);
+      if (left > 0) return { left };
+      if (left > -5) return { day: 1 - left };
+      return { over: true };
+    }
+
+    function renderCountdown(now) {
+      const t = tripStatus(now);
+      document.getElementById('countdown').innerHTML = t.left
+        ? `<span class="text-sm font-medium leading-snug">距離 1/5 出發<br><span class="text-xs text-white/75">行李慢慢收，護照先放好</span></span><span class="shrink-0 font-bold"><span class="text-4xl">${t.left}</span> 天</span>`
+        : t.day
+        ? `<span class="font-bold">旅行第 <span class="text-4xl">${t.day}</span> 天</span><button onclick="selectDay(${t.day}); switchTab('itinerary')" class="shrink-0 px-4 py-2.5 rounded-full bg-[#E07A5F] text-[#1D3557] text-sm font-bold active:scale-95 transition">看今天行程 ›</button>`
+        : `<span class="text-sm font-medium">旅程圓滿結束，回家囉！</span><span class="text-2xl">🗻</span>`;
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) renderCountdown(); });
+
+    // ==================== 必拍打卡 ====================
+    // [代號, 圖示, 名稱, 彈性行程]；代號是打卡紀錄的鑰匙，上線後不要改
+    const SPOTS = {
+      1: [['d1_kaminarimon', '📷', '雷門大燈籠夜拍'], ['d1_pagoda', '📷', '淺草寺五重塔'], ['d1_dinner', '🍲', '壽喜燒或關東煮']],
+      2: [['d2_garden', '📷', '清澄庭園'], ['d2_coffee', '☕️', '清澄白河咖啡'], ['d2_kuramae', '🍫', '藏前 Dandelion 巧克力'], ['d2_kagurazaka', '📷', '神樂坂石板小路'], ['d2_matcha', '🍵', '神樂坂抹茶甜點'], ['d2_yakiniku', '🥩', '焼肉こじま黑毛和牛']],
+      3: [['d3_group', '👨‍👩‍👧‍👦', '5 人到齊大合照'], ['d3_arakura', '🗻', '新倉山五重塔＋富士山'], ['d3_houtou', '🍜', '不動餺飥麵'], ['d3_oishi', '🗻', '大石公園湖景富士山'], ['d3_nenba', '📷', '西湖根場茅草屋', true]],
+      4: [['d4_sakasa', '🗻', '產屋崎逆富士'], ['d4_asagiri', '🗻', '朝霧高原富士山'], ['d4_kanayama', '☕️', '金山テラス窗景'], ['d4_shiraito', '📷', '白絲瀑布', true], ['d4_sengen', '⛩️', '富士山本宮淺間大社'], ['d4_bridge', '🗻', 'Outlets 希望大橋看富士山'], ['d4_ramen', '🍜', '淺草拉麵']],
+      5: [['d5_breakfast', '🍳', '淺草飯店早餐'], ['d5_nakamise', '📷', '仲見世通'], ['d5_iidaya', '📷', '合羽橋飯田屋']]
+    };
+    let spotDone = JSON.parse(localStorage.getItem('tf2027_spots') || '{}');
+
+    function spotChips(day) {
+      return `<div class="flex flex-wrap gap-2">${SPOTS[day].map(([id, icon, name, flex]) => {
+        const on = !!spotDone[id];
+        return `<button onclick="toggleSpot('${id}', ${day})" aria-pressed="${on}" class="px-3 py-2 rounded-full border text-sm font-medium text-left transition active:scale-95 ${on ? 'bg-[#1D3557] border-[#1D3557] text-white' : 'bg-[#FAF8F5] border-[#E5E0D8] text-[#1D3557]'}">${on ? '✅' : icon} ${name}${flex ? '<span class="text-xs opacity-70">（彈性）</span>' : ''}</button>`;
+      }).join('')}</div>`;
+    }
+
+    function spotCount(list) {
+      return `${list.filter(x => spotDone[x[0]]).length} / ${list.length}`;
+    }
+
+    function renderSpots() {
+      const all = Object.values(SPOTS).flat();
+      document.getElementById('spotProgress').textContent = spotCount(all);
+      document.getElementById('spotBar').style.width = all.filter(x => spotDone[x[0]]).length / all.length * 100 + '%';
+      document.getElementById('spotAll').innerHTML = Object.keys(SPOTS).map(d => `
+        <div><p class="text-xs font-bold text-[#457B9D] mb-2">Day ${d}・1/${+d + 4}　${spotCount(SPOTS[d])}</p>${spotChips(d)}</div>`).join('');
+      const box = document.getElementById('daySpots');
+      if (box) box.innerHTML = `<p class="text-xs font-bold text-[#457B9D] mb-2 flex justify-between"><span><i class="fa-solid fa-camera text-[#E07A5F] mr-1"></i>今天必拍</span><span>${spotCount(SPOTS[currentDay])}</span></p>${spotChips(currentDay)}`;
+    }
+
+    function toggleSpot(id, day) {
+      if (spotDone[id]) delete spotDone[id]; else spotDone[id] = 1;
+      localStorage.setItem('tf2027_spots', JSON.stringify(spotDone));
+      renderSpots();
+      if (spotDone[id]) showToast(SPOTS[day].every(x => x[3] || spotDone[x[0]]) ? `Day ${day} 必拍全部完成 🎉` : '打卡成功！');
+    }
+
     // ==================== 清單渲染 ====================
     function toggleCheck(id) {
       checkedItems[id] = !checkedItems[id];
@@ -1326,6 +1403,7 @@
     // ==================== 初始化 ====================
     window.addEventListener('DOMContentLoaded', () => {
       selectDay(1);
+      renderCountdown();
       initRouteSelects();
       setParkingZone(parkingZone);
       renderOutlets();

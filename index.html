@@ -261,6 +261,11 @@
         <a href="https://www.premiumoutlets.co.jp/gotemba/brands/pdf/gotemba.pdf" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E5E0D8] text-xs font-bold text-[#1D3557] hover:bg-[#FAF8F5] active:scale-95 transition">
           <i class="fa-solid fa-map text-[#E07A5F]"></i>開啟官方樓層地圖 PDF（對照相對位置與區號）
         </a>
+        <a href="https://www.kkday.com/zh-tw/product/583193" target="_blank" rel="noopener noreferrer" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#FFF4F0] border border-[#E07A5F]/40 text-xs text-gray-700 leading-relaxed active:scale-95 transition">
+          <i class="fa-solid fa-ticket text-[#E07A5F]"></i>
+          <span class="flex-1"><strong class="block text-sm text-[#1D3557]">外國旅客優惠券・最高 10%</strong>先到服務中心（West Zone 的 Tory Burch 旁，Hill Side 也有）掃 QR Code 領券再開始逛，記得帶護照。點這裡可先訂 KKday 0 元券當備用</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-[#457B9D]"></i>
+        </a>
       </div>
 
       <!-- 方案 A：我的專屬逛街動線 -->
@@ -334,7 +339,7 @@
       <details id="couponCard" class="rounded-2xl bg-white border border-[#E5E0D8] shadow-sm">
         <summary class="p-4 flex items-center justify-between gap-2 cursor-pointer list-none">
           <span class="text-base font-bold text-[#1D3557] flex items-center gap-2"><i class="fa-solid fa-ticket text-[#E07A5F]"></i> 購物優惠券</span>
-          <span class="text-xs font-bold text-[#457B9D]">9 家店 <i class="coupon-arrow fa-solid fa-chevron-down ml-1 transition"></i></span>
+          <span class="text-xs font-bold text-[#457B9D]">10 家店 <i class="coupon-arrow fa-solid fa-chevron-down ml-1 transition"></i></span>
         </summary>
         <div class="px-4 pb-4 space-y-3">
           <p class="text-xs text-gray-600 leading-relaxed bg-[#FAF8F5] rounded-xl p-3"><strong class="text-[#E07A5F]">結帳「前」先出示優惠券和護照</strong>，付款後就不能補。折扣當場扣，消費稅另外在機場退。每次結帳只能用一張，部分商品不適用。</p>
@@ -848,9 +853,9 @@
     function getBridgeHint(fromZ, toZ) {
       if (fromZ === toZ) return '同區內步行即可抵達（約 2–5 分鐘）。';
       const pair = [fromZ, toZ].sort().join('|');
-      if (pair === 'East Zone|West Zone') return '請走過 <strong>「希望大橋（希望の大橋）」</strong> 連接東區與西區（步行約 5–7 分鐘）。';
-      if (pair === 'East Zone|Hill Side') return '請走過 <strong>「夢之大橋（夢の大橋）」</strong> 連接東區與山丘區（步行約 5–8 分鐘，可順拍富士山）。';
-      return '需經過中間的 <strong>East Zone</strong>：先過橋到東區，再走另一座橋抵達（建議預留 10–15 分鐘）。';
+      if (pair === 'East Zone|West Zone') return '請走過 <strong>「夢之大橋（夢の大橋）」</strong> 連接東區與西區（步行約 5–7 分鐘）。';
+      if (pair === 'East Zone|Hill Side') return '請走過 <strong>「Hillside Bridge（ヒルサイドブリッジ）」</strong> 連接東區與山丘區（步行約 5 分鐘）。';
+      return '請走過 <strong>「希望大橋（希望の大橋）」</strong> 連接西區與山丘區（橋長約 180 公尺，步行約 5–8 分鐘，可順拍富士山）。';
     }
 
     function setParkingZone(zone) {
@@ -976,6 +981,9 @@
 
     // ==================== 購物優惠券（店名、折扣、條件、期限、連結） ====================
     const COUPONS = [
+      ['1/8 御殿場', [
+        ['御殿場 Outlets', '最高 10%', '免費。到服務中心（West Zone 的 Tory Burch 旁，Hill Side 也有）掃 QR Code，用手機開電子券；先在 KKday 訂 0 元券當備用。不是每家店都能用', '', 'https://www.kkday.com/zh-tw/product/583193']
+      ]],
       ['順路會經過', [
         ['唐吉訶德', '5%／7%', '含稅滿 11,000 折 5%、滿 33,000 折 7%。<strong class="text-[#E07A5F]">不收截圖</strong>，結帳時連網點這裡，開官方條碼給店員掃。酒類不適用', '', 'https://japanportal.donki-global.com/coupon/?ptcd=0099000503'],
         ['BicCamera', '3%～7%', '家電、相機、手錶 7%，藥妝食品 5%，清酒 3%。可先截圖', '2027/4/30', 'https://livejapan.com/public/operation/coupon/biccamera/zh-tw.html'],
